@@ -1,0 +1,11 @@
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int a=cin,b=getint();
+    // 同一声明从左往右读 12 和 7。
+    char c=cin;
+    // 根据 BType 选 get_char，读到 K。
+    cout << a+b << c;
+    // 先打印和 19，再打印字符 K。
+    return 0;
+    // 正常结束主函数。
+}

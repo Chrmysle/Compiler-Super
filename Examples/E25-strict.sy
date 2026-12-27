@@ -1,0 +1,10 @@
+int main(){
+    const int k=2;
+    int a[k+1]={1,2};
+    int b[k]={1,2,3};
+    char c[2]="ab";
+    int d[2]={};
+    return 0;
+}
+// 严格模式同时检测少填、超长、空列表与终止零。预期 error.txt 中为 3 o，4 o，5 o，6 o。
+// 保留前面各行的行号，方便核对诊断。

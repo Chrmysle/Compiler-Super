@@ -1,0 +1,9 @@
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    char a=getchar();
+    // 别名在 IR 中映射到 get_char。
+    cout << a;
+    // 本例输入 Q，按字符原样输出。
+    return 0;
+    // 正常结束主函数。
+}

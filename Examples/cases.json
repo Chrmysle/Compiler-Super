@@ -1,0 +1,534 @@
+{
+  "01-stream": {
+    "purpose": "先读 i 再用新下标写数组，最后按字符类型读入",
+    "input": "1\n42\nZ\n",
+    "output": "1 42 Z\n",
+    "errors": "",
+    "strict": false
+  },
+  "02-declare": {
+    "purpose": "一条声明可有多个输入，旧拼写调用也可用",
+    "input": "12\n7\nK\n",
+    "output": "19K",
+    "errors": "",
+    "strict": false
+  },
+  "03-output": {
+    "purpose": "混合输出字符串、数组、字符及布尔格式",
+    "input": "",
+    "output": "Hi %d X\n0 1 10 A Hi\n",
+    "errors": "",
+    "strict": false
+  },
+  "04-swap": {
+    "purpose": "下标各自求一次，交换同址也不丢值",
+    "input": "",
+    "output": "932",
+    "errors": "",
+    "strict": false
+  },
+  "05-assign": {
+    "purpose": "六种复合赋值共用一次寻址",
+    "input": "",
+    "output": "1520",
+    "errors": "",
+    "strict": false
+  },
+  "06-update": {
+    "purpose": "前置交新值，后置交旧值，首实参和 return 都能识别",
+    "input": "",
+    "output": "423342",
+    "errors": "",
+    "strict": false
+  },
+  "07-bits": {
+    "purpose": "按位二元与乘法同级，取反与逻辑非分开",
+    "input": "6\n",
+    "output": "2 7 5 5 -7 22",
+    "errors": "",
+    "strict": false
+  },
+  "08-range": {
+    "purpose": "真输入覆盖负数、反向、单点与左结合",
+    "input": "-2\n3\n",
+    "output": "3 0 -2 30",
+    "errors": "",
+    "strict": false
+  },
+  "09-limits": {
+    "purpose": "大端点验证按低 32 位求和，检查距离的无符号除法",
+    "input": "-2147483648\n2147483647\n",
+    "output": "-2147483648 -3 1 -2147483648",
+    "errors": "",
+    "strict": false
+  },
+  "10-power": {
+    "purpose": "幂右结合，输入触发真正的循环，检查特殊指数",
+    "input": "2\n",
+    "output": "512 1 0 4 1",
+    "errors": "",
+    "strict": false
+  },
+  "11-choice": {
+    "purpose": "未选中分支不自增、不读输入，三目可嵌套",
+    "input": "",
+    "output": "112",
+    "errors": "",
+    "strict": false
+  },
+  "12-logic": {
+    "purpose": "短路保留副作用次数，比较值可以赋值",
+    "input": "",
+    "output": "011110",
+    "errors": "",
+    "strict": false
+  },
+  "13-match": {
+    "purpose": "选择值一次，首个命中胜出，后面的键和值均跳过",
+    "input": "",
+    "output": "3366",
+    "errors": "",
+    "strict": false
+  },
+  "14-branch": {
+    "purpose": "unless 反转控制流，elif 串接，else 属于最近分支",
+    "input": "",
+    "output": "A15",
+    "errors": "",
+    "strict": false
+  },
+  "15-for": {
+    "purpose": "循环头声明遮蔽外层名字，continue 去更新段",
+    "input": "",
+    "output": "95",
+    "errors": "",
+    "strict": false
+  },
+  "16-empty": {
+    "purpose": "逗号更新和省略三个段，break 必须生效",
+    "input": "",
+    "output": "13",
+    "errors": "",
+    "strict": false
+  },
+  "17-posttest": {
+    "purpose": "后测两种循环的 continue 均去判断，退出极性相反",
+    "input": "",
+    "output": "42",
+    "errors": "",
+    "strict": false
+  },
+  "18-nesting": {
+    "purpose": "内层 break 后必须恢复外层 continue 和 break",
+    "input": "",
+    "output": "3",
+    "errors": "",
+    "strict": false
+  },
+  "19-times": {
+    "purpose": "次数表达式只运行一次，负数不进循环",
+    "input": "",
+    "output": "4 12",
+    "errors": "",
+    "strict": false
+  },
+  "20-arrays": {
+    "purpose": "数组长度、常量求和、运行时求和、按值遍历相互组合",
+    "input": "",
+    "output": "6 3 13 8",
+    "errors": "",
+    "strict": false
+  },
+  "21-chars": {
+    "purpose": "字符数组的长度包含空槽，求和零扩展，遍历可提前结束",
+    "input": "",
+    "output": "ABBA4131",
+    "errors": "",
+    "strict": false
+  },
+  "22-extreme": {
+    "purpose": "比较选择、绝对值、限幅不重复求实参",
+    "input": "-5\n",
+    "output": "5 -2 -3 7 -3",
+    "errors": "",
+    "strict": false
+  },
+  "23-constant": {
+    "purpose": "常量阶段含进制、幂、三目、匹配、区间及位运算",
+    "input": "",
+    "output": "4 11 4 5",
+    "errors": "",
+    "strict": false
+  },
+  "24-strict": {
+    "purpose": "严格检查支持间接长度、转义字符与未显式初始化",
+    "input": "",
+    "output": "683",
+    "errors": "",
+    "strict": true
+  },
+  "25-call": {
+    "purpose": "多实参和递归检验跨调用值以及第五个参数",
+    "input": "3\n",
+    "output": "24 6",
+    "errors": "",
+    "strict": false
+  },
+  "26-alias": {
+    "purpose": "无下划线字符输入仍返回 char",
+    "input": "Q\n",
+    "output": "Q",
+    "errors": "",
+    "strict": false
+  },
+  "27-shadow": {
+    "purpose": "同名用户函数可覆盖运行库别名",
+    "input": "",
+    "output": "8",
+    "errors": "",
+    "strict": false
+  },
+  "28-charassign": {
+    "purpose": "同类型字符的复合运算使用 i8",
+    "input": "",
+    "output": "B",
+    "errors": "",
+    "strict": false
+  },
+  "29-lazy": {
+    "purpose": "条件中嵌套短路与惰性选择，未命中函数不得执行",
+    "input": "",
+    "output": "001",
+    "errors": "",
+    "strict": false
+  },
+  "30-combo": {
+    "purpose": "输入、数组、分支、循环与新二元运算综合练习",
+    "input": "4\n3\n4\n5\n0\n",
+    "output": "34 12\n",
+    "errors": "",
+    "strict": false
+  },
+  "E01-const": {
+    "purpose": "输入不可写常量",
+    "input": "",
+    "output": "",
+    "errors": "2 h\n",
+    "strict": false
+  },
+  "E02-missing": {
+    "purpose": "缺分号定位上一记号",
+    "input": "",
+    "output": "",
+    "errors": "2 i\n",
+    "strict": false
+  },
+  "E03-unknown": {
+    "purpose": "自减未声明名字",
+    "input": "",
+    "output": "",
+    "errors": "2 c\n",
+    "strict": false
+  },
+  "E04-array": {
+    "purpose": "整数组不可自增",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E05-mix": {
+    "purpose": "交换两端必须同型",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E06-update": {
+    "purpose": "字符不能自减",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E07-match": {
+    "purpose": "匹配缺默认值",
+    "input": "",
+    "output": "",
+    "errors": "2 d\n",
+    "strict": false
+  },
+  "E08-foreach": {
+    "purpose": "遍历接收者不可为常量",
+    "input": "",
+    "output": "",
+    "errors": "2 h\n",
+    "strict": false
+  },
+  "E09-scope": {
+    "purpose": "for 循环外的变量不可见",
+    "input": "",
+    "output": "",
+    "errors": "2 c\n",
+    "strict": false
+  },
+  "E10-break": {
+    "purpose": "离开循环后恢复深度",
+    "input": "",
+    "output": "",
+    "errors": "2 m\n",
+    "strict": false
+  },
+  "E11-bin": {
+    "purpose": "非法二进制尾数",
+    "input": "",
+    "output": "",
+    "errors": "2 a\n",
+    "strict": false
+  },
+  "E12-hex": {
+    "purpose": "非法十六进制前缀",
+    "input": "",
+    "output": "",
+    "errors": "2 a\n",
+    "strict": false
+  },
+  "E13-format": {
+    "purpose": "格式数量也统计布尔格式",
+    "input": "",
+    "output": "",
+    "errors": "2 l\n",
+    "strict": false
+  },
+  "E14-type": {
+    "purpose": "布尔格式要求整数",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E15-fixed": {
+    "purpose": "长度运算拒绝标量",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E16-static": {
+    "purpose": "静态声明不可运行时输入",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E17-arg": {
+    "purpose": "限幅必须有三个参数",
+    "input": "",
+    "output": "",
+    "errors": "2 d\n",
+    "strict": false
+  },
+  "E18-paren": {
+    "purpose": "缺右括号仍可恢复",
+    "input": "",
+    "output": "",
+    "errors": "2 j\n",
+    "strict": false
+  },
+  "E19-bracket": {
+    "purpose": "下标缺右方括号",
+    "input": "",
+    "output": "",
+    "errors": "2 k\n",
+    "strict": false
+  },
+  "E20-assign": {
+    "purpose": "复合赋值也查只读",
+    "input": "",
+    "output": "",
+    "errors": "2 h\n",
+    "strict": false
+  },
+  "E21-bit": {
+    "purpose": "按位乘法层只允许整数",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E22-choice": {
+    "purpose": "三目未选一臂也查类型",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E23-loop": {
+    "purpose": "次数不能是字符",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E24-void": {
+    "purpose": "空返回值不能输出",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E25-strict": {
+    "purpose": "严格模式同时检测少填、超长、空列表与终止零",
+    "input": "",
+    "output": "",
+    "errors": "3 o\n4 o\n5 o\n6 o\n",
+    "strict": true
+  },
+  "E26-param": {
+    "purpose": "形参数组只有地址，拒绝推断长度",
+    "input": "",
+    "output": "",
+    "errors": "1 e\n",
+    "strict": false
+  },
+  "31-shifts": {
+    "purpose": "加减比移位紧，移位比比较紧，负数两种右移不同",
+    "input": "-4\n1\n",
+    "output": "-2 2147483646 8 8 1",
+    "errors": "",
+    "strict": false
+  },
+  "32-shiftmask": {
+    "purpose": "常量和运行时均用移位量低五位",
+    "input": "33\n",
+    "output": "-4 -4 1 7",
+    "errors": "",
+    "strict": false
+  },
+  "33-prototype": {
+    "purpose": "原型允许前向调用和相互递归，同型原型可重复",
+    "input": "",
+    "output": "1001",
+    "errors": "",
+    "strict": false
+  },
+  "34-protoarray": {
+    "purpose": "数组形参签名一致，前向传递地址",
+    "input": "",
+    "output": "81",
+    "errors": "",
+    "strict": false
+  },
+  "35-side": {
+    "purpose": "复合赋值先取左侧旧值，区间两端各自只算一次",
+    "input": "",
+    "output": "8 4 5",
+    "errors": "",
+    "strict": false
+  },
+  "36-switch": {
+    "purpose": "switch 内 break 仅退出选择，continue 去外层 for 更新",
+    "input": "",
+    "output": "12",
+    "errors": "",
+    "strict": false
+  },
+  "E27-prototypes": {
+    "purpose": "带数组标记的签名冲突",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "E28-undefined": {
+    "purpose": "原型在文件结束仍没有定义",
+    "input": "",
+    "output": "",
+    "errors": "1 c\n",
+    "strict": false
+  },
+  "E29-duplicate": {
+    "purpose": "重复函数体报重定义",
+    "input": "",
+    "output": "",
+    "errors": "2 b\n",
+    "strict": false
+  },
+  "E30-shift": {
+    "purpose": "移位不接受字符",
+    "input": "",
+    "output": "",
+    "errors": "2 e\n",
+    "strict": false
+  },
+  "37-sort": {
+    "purpose": "实际综合程序，输入四个数，冒泡排序并输出中间两项的和",
+    "input": "8\n0\n-1\n5\n",
+    "output": "-1 0 5 8 | 5\n",
+    "errors": "",
+    "strict": false
+  },
+  "38-operands": {
+    "purpose": "按位运算必须执行右侧，即使左侧足以决定数值",
+    "input": "",
+    "output": "0 -1 0 2",
+    "errors": "",
+    "strict": false
+  },
+  "39-values": {
+    "purpose": "验证常量字符与标量条件，嵌套选择只走一条分支",
+    "input": "",
+    "output": "901",
+    "errors": "",
+    "strict": false
+  },
+  "40-computed": {
+    "purpose": "数组长度可用已有实体数组的长度表达式，名字遮蔽后恢复",
+    "input": "",
+    "output": "963",
+    "errors": "",
+    "strict": false
+  },
+  "E31-global": {
+    "purpose": "全局初始化不能读输入",
+    "input": "",
+    "output": "",
+    "errors": "1 p\n",
+    "strict": false
+  },
+  "E32-const": {
+    "purpose": "变量做 const 初值",
+    "input": "",
+    "output": "",
+    "errors": "2 p\n",
+    "strict": false
+  },
+  "E33-length": {
+    "purpose": "变量不能决定声明数组长度",
+    "input": "",
+    "output": "",
+    "errors": "2 p\n",
+    "strict": false
+  },
+  "E34-effect": {
+    "purpose": "常量位置检查未选中的副作用",
+    "input": "",
+    "output": "",
+    "errors": "2 p\n",
+    "strict": false
+  },
+  "E35-empty": {
+    "purpose": "内建参数表为空时给出数量诊断",
+    "input": "",
+    "output": "",
+    "errors": "2 d\n",
+    "strict": false
+  },
+  "E36-constarray": {
+    "purpose": "编译期求和只接受常量数组",
+    "input": "",
+    "output": "",
+    "errors": "2 p\n",
+    "strict": false
+  }
+}

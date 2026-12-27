@@ -1,0 +1,15 @@
+int odd(int x);
+// 先登记 odd 的签名，暂时没有函数体。
+int odd(int y);
+// 同型重复声明允许形参换名。
+int even(int x){if(x==0)return 1;return odd(x-1);}
+// 在定义 odd 前可以凭原型检查调用。
+int odd(int x){if(x==0)return 0;return even(x-1);}
+// 函数体补全之前的声明，递归改由 even 判断。
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    cout << even(8) << odd(8) << even(7) << odd(7);
+    // 偶、奇两组输入的结果拼成 1001。
+    return 0;
+    // 正常结束主函数。
+}

@@ -1,0 +1,6 @@
+int main(){
+    int a,b;swap(a,b;
+    return 0;
+}
+// 缺右括号仍可恢复。预期 error.txt 中为 2 j。
+// 保留前面各行的行号，方便核对诊断。

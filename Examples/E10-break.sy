@@ -1,0 +1,6 @@
+int main(){
+    times(2);break;
+    return 0;
+}
+// 离开循环后恢复深度。预期 error.txt 中为 2 m。
+// 保留前面各行的行号，方便核对诊断。

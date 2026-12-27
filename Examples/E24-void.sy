@@ -1,0 +1,6 @@
+int main(){
+    cout << put_int(5);
+    return 0;
+}
+// 空返回值不能输出。预期 error.txt 中为 2 e。
+// 保留前面各行的行号，方便核对诊断。

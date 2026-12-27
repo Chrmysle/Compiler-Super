@@ -1,0 +1,6 @@
+int main(){
+    const int x=1;x+=1;
+    return 0;
+}
+// 复合赋值也查只读。预期 error.txt 中为 2 h。
+// 保留前面各行的行号，方便核对诊断。

@@ -1,0 +1,6 @@
+int f(int a[]){return lenof(a);}
+int main(){
+    return 0;
+}
+// 形参数组只有地址，拒绝推断长度。预期 error.txt 中为 1 e。
+// 保留前面各行的行号，方便核对诊断。

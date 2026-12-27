@@ -1,0 +1,17 @@
+/* 供 Markdown 打印和支持自定义样式的预览器选用。 */
+@page { size: A4; margin: 25mm 23mm; }
+/* 页面四周留出常规论文页边距。 */
+body, body * { color: #000000 !important; font-family: 'Times New Roman', SimSun, 'Songti SC', serif !important; }
+/* 拉丁字形先选 Times New Roman，汉字回退到宋体。 */
+body { background: white; font-size: 12pt; line-height: 1.55; }
+/* 正文使用小四号和适中行距。 */
+h1 { text-align: center; font-size: 18pt; }
+h2 { font-size: 15pt; }
+h3 { font-size: 13pt; }
+/* 标题分三级，尽量与下段保持在同一页。 */
+h1,h2,h3 { break-after: avoid; }
+pre,code { background: white !important; font-size: 10.5pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 长行折行以免打印被截断。 */
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+th,td { border: 1px solid black; padding: 4pt; vertical-align: top; }
+/* 表格使用黑线，便于纸面查阅。 */

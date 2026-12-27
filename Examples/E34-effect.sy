@@ -1,0 +1,6 @@
+int main(){
+    int i=1;const int k=1?3:i++;
+    return 0;
+}
+// 常量位置检查未选中的副作用。预期 error.txt 中为 2 p。
+// 保留前面各行的行号，方便核对诊断。

@@ -1,0 +1,13 @@
+int f(int a,int b,int c,int d,int e,int g){return a+b+c+d+e+g;}
+// 第五和第六个参数通过栈传递，函数把六个数相加。
+int fact(int n){if(n<2)return 1;return n*fact(n-1);}
+// 递归调用后还需要原来的 n，观察跨调用活跃值。
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int a=cin;
+    // 读入 3。
+    cout << f(1,2,3,4,a**2,match(a,3,5,1)) << " " << fact(a);
+    // 六项是 1、2、3、4、9、5，和为 24，随后打印阶乘 6。
+    return 0;
+    // 正常结束主函数。
+}

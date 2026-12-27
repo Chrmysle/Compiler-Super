@@ -1,0 +1,17 @@
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int i=0,j=4;
+    // 两个计数器方向相反。
+    do {i++;continue;} while(i<3);
+    // 每次 continue 都去判断，小于 3 时继续。
+    repeat {j--;continue;} until(j<=1);
+    // until 成立时退出，最终 j 为 1。
+    do i++; while(0);
+    // 即使条件为假也先把 i 增至 4。
+    repeat j++; until(1);
+    // 即使条件为真也先把 j 增至 2。
+    cout << i << j;
+    // 分别输出 4 和 2。
+    return 0;
+    // 正常结束主函数。
+}

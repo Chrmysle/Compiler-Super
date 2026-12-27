@@ -1,0 +1,15 @@
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int n=cin,a[4]={0,0,0,0};
+    // 先读元素个数，本例给 4。
+    for(int i=0;i<n;i++) cin >> a[i];
+    // 逐项读入 3、4、5、0。
+    int x=0,ans=0;
+    // 准备元素副本和累计平方和。
+    foreach(x:a){unless(x bitand 1)continue;ans+=x**2;}
+    // 遇偶数跳过，奇数 3 和 5 的平方和为 34。
+    cout << ans << " " << sumof(a) << "\n";
+    // 再打印全数组和 12。
+    return 0;
+    // 正常结束主函数。
+}

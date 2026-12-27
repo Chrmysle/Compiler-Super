@@ -1,0 +1,15 @@
+int head(int a[]);
+// 声明接收一维整数数组的函数。
+void show(int b[]){cout << head(b);}
+// 前向调用时传地址，不能对整数组做 load。
+int head(int v[]){return v[0];}
+// 定义可以使用另一个形参名，返回首元素。
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int a[1]={81};
+    // 准备一个值为 81 的数组。
+    show(a);
+    // 调用后应当输出 81。
+    return 0;
+    // 正常结束主函数。
+}

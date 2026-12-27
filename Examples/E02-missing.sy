@@ -1,0 +1,6 @@
+int main(){
+    int x;cin >> x
+    return 0;
+}
+// 缺分号定位上一记号。预期 error.txt 中为 2 i。
+// 保留前面各行的行号，方便核对诊断。

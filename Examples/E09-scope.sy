@@ -1,0 +1,6 @@
+int main(){
+    for(int i=0;i<1;i++);cout << i;
+    return 0;
+}
+// for 循环外的变量不可见。预期 error.txt 中为 2 c。
+// 保留前面各行的行号，方便核对诊断。

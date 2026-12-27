@@ -1,0 +1,13 @@
+int main(){
+// 从主函数进入，输入与期望输出见 04-Tests.md 本例编号。
+    int i=0;
+    // 从零开始，便于核对条件只求一次。
+    unless(i++) cout << "A"; else cout << "B";
+    // 用旧值零做判断，所以输出 A，随后 i 为 1。
+    if(i==0) cout << 0; elif(i==1) cout << 1; elif(i==2) cout << 2; else cout << 3;
+    // 第一项不成立，首个 elif 成立后输出 1，余下全跳过。
+    unless(i) cout << 4; else cout << 5;
+    // 此时 i 非零，unless 走 else 输出 5。
+    return 0;
+    // 正常结束主函数。
+}

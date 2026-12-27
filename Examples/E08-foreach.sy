@@ -1,0 +1,6 @@
+int main(){
+    const int x=1;int a[2];foreach(x:a);
+    return 0;
+}
+// 遍历接收者不可为常量。预期 error.txt 中为 2 h。
+// 保留前面各行的行号，方便核对诊断。

@@ -1,0 +1,6 @@
+int main(){
+    int x=2; const int n=x;
+    return 0;
+}
+// 变量做 const 初值。预期 error.txt 中为 2 p。
+// 保留前面各行的行号，方便核对诊断。

@@ -1,0 +1,6 @@
+int f(int a);
+int main(){
+    return 0;
+}
+// 原型在文件结束仍没有定义。预期 error.txt 中为 1 c。
+// 保留前面各行的行号，方便核对诊断。

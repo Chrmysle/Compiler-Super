@@ -1,0 +1,6 @@
+int main(){
+    char c='a';--c;
+    return 0;
+}
+// 字符不能自减。预期 error.txt 中为 2 e。
+// 保留前面各行的行号，方便核对诊断。

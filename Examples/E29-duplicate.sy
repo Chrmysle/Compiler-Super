@@ -1,0 +1,7 @@
+int f(){return 1;}
+int f(){return 2;}
+int main(){
+    return 0;
+}
+// 重复函数体报重定义。预期 error.txt 中为 2 b。
+// 保留前面各行的行号，方便核对诊断。

@@ -1,0 +1,7 @@
+int f(int a[]);
+int f(int a){return a;}
+int main(){
+    return 0;
+}
+// 带数组标记的签名冲突。预期 error.txt 中为 2 e。
+// 保留前面各行的行号，方便核对诊断。

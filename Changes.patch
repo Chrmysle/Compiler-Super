@@ -1,0 +1,2472 @@
+--- a/Token.h
++++ b/Token.h
+@@ -20,6 +20,22 @@
+  */
+ typedef enum {
+ // 词法与语法共享同一组类别，新增名字还要在 Lexer.c 生成它。
++    CINTK, COUTTK, SWAPTK, BANDTK, BORTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    BXORTK, UNLESSTK, ELIFTK, FORTK, DOTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    REPEATTK, UNTILTK, MINTK, MAXTK, MATCHTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    LENTK, SUMTK, ABSTK, CLAMPTK, TIMESTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    FOREACHTK, SHLTK, SHRTK, USHRTK, DECTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    RANGETK, POWTK, OUTTK, INTOTK, PLUSEQ,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    MINUSEQ, MULEQ, DIVEQ, MODEQ, XOREQ,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
++    INVTTK, QUESTK,
++    // Super 扩展记号，对照 Lexer.c 的关键字、双字符表和打印表。
+     IDENFR, INTCON, CHARCON, STRCON,
+     // 标识符、整数、字符、字符串。a 属于 IDENFR，不能靠它判断声明类型。
+     CONSTTK, INTTK, CHARTK, VOIDTK, MAINTK,
+--- a/Lexer.c
++++ b/Lexer.c
+@@ -18,10 +18,58 @@
+ 
+ /*
+  * 由字母或下划线开头的单词走 readIdentifier。先读完整名称再查表，
+- * 所以把 cin 加成关键字也不会拆开 cin2。符号如 >>、-> 要去 nextToken 的 switch。
++ * 所以把 cin 加成关键字也不会拆开 cin2。符号如 >>、-> 要去 nextToken 调用的 pairType 表。
+  */
+ static const Keyword keywords[] = {
+ // readIdentifier 读完完整单词才查下表。
++    {"cin", CINTK},
++    // 完整单词 cin 归入 CINTK。
++    {"cout", COUTTK},
++    // 完整单词 cout 归入 COUTTK。
++    {"swap", SWAPTK},
++    // 完整单词 swap 归入 SWAPTK。
++    {"bitand", BANDTK},
++    // 完整单词 bitand 归入 BANDTK。
++    {"bitor", BORTK},
++    // 完整单词 bitor 归入 BORTK。
++    {"bitxor", BXORTK},
++    // 完整单词 bitxor 归入 BXORTK。
++    {"unless", UNLESSTK},
++    // 完整单词 unless 归入 UNLESSTK。
++    {"elif", ELIFTK},
++    // 完整单词 elif 归入 ELIFTK。
++    {"for", FORTK},
++    // 完整单词 for 归入 FORTK。
++    {"do", DOTK},
++    // 完整单词 do 归入 DOTK。
++    {"repeat", REPEATTK},
++    // 完整单词 repeat 归入 REPEATTK。
++    {"until", UNTILTK},
++    // 完整单词 until 归入 UNTILTK。
++    {"minof", MINTK},
++    // 完整单词 minof 归入 MINTK。
++    {"maxof", MAXTK},
++    // 完整单词 maxof 归入 MAXTK。
++    {"match", MATCHTK},
++    // 完整单词 match 归入 MATCHTK。
++    {"lenof", LENTK},
++    // 完整单词 lenof 归入 LENTK。
++    {"sumof", SUMTK},
++    // 完整单词 sumof 归入 SUMTK。
++    {"absval", ABSTK},
++    // 完整单词 absval 归入 ABSTK。
++    {"clamp", CLAMPTK},
++    // 完整单词 clamp 归入 CLAMPTK。
++    {"times", TIMESTK},
++    // 完整单词 times 归入 TIMESTK。
++    {"foreach", FOREACHTK},
++    // 完整单词 foreach 归入 FOREACHTK。
++    {"shl", SHLTK},
++    // 完整单词 shl 归入 SHLTK。
++    {"shr", SHRTK},
++    // 完整单词 shr 归入 SHRTK。
++    {"ushr", USHRTK},
++    // 完整单词 ushr 归入 USHRTK。
+     {"const", CONSTTK}, {"int", INTTK}, {"char", CHARTK}, {"void", VOIDTK},
+     // 常量修饰符和类型词，增类型还要查 parseBType。
+     {"main", MAINTK}, {"if", IFTK}, {"else", ELSETK}, {"while", WHILETK},
+@@ -67,6 +115,80 @@
+         // 圆括号和左方括号的输出名称。
+         TOKEN_NAME(RBRACK) TOKEN_NAME(LBRACE) TOKEN_NAME(RBRACE) TOKEN_NAME(BET)
+         // 把 BET 也转为可打印的类别名，扫描规则还要看 nextToken。
++        TOKEN_NAME(CINTK)
++        // 为 CINTK 提供词法和语法输出名。
++        TOKEN_NAME(COUTTK)
++        // 为 COUTTK 提供词法和语法输出名。
++        TOKEN_NAME(SWAPTK)
++        // 为 SWAPTK 提供词法和语法输出名。
++        TOKEN_NAME(BANDTK)
++        // 为 BANDTK 提供词法和语法输出名。
++        TOKEN_NAME(BORTK)
++        // 为 BORTK 提供词法和语法输出名。
++        TOKEN_NAME(BXORTK)
++        // 为 BXORTK 提供词法和语法输出名。
++        TOKEN_NAME(UNLESSTK)
++        // 为 UNLESSTK 提供词法和语法输出名。
++        TOKEN_NAME(ELIFTK)
++        // 为 ELIFTK 提供词法和语法输出名。
++        TOKEN_NAME(FORTK)
++        // 为 FORTK 提供词法和语法输出名。
++        TOKEN_NAME(DOTK)
++        // 为 DOTK 提供词法和语法输出名。
++        TOKEN_NAME(REPEATTK)
++        // 为 REPEATTK 提供词法和语法输出名。
++        TOKEN_NAME(UNTILTK)
++        // 为 UNTILTK 提供词法和语法输出名。
++        TOKEN_NAME(MINTK)
++        // 为 MINTK 提供词法和语法输出名。
++        TOKEN_NAME(MAXTK)
++        // 为 MAXTK 提供词法和语法输出名。
++        TOKEN_NAME(MATCHTK)
++        // 为 MATCHTK 提供词法和语法输出名。
++        TOKEN_NAME(LENTK)
++        // 为 LENTK 提供词法和语法输出名。
++        TOKEN_NAME(SUMTK)
++        // 为 SUMTK 提供词法和语法输出名。
++        TOKEN_NAME(ABSTK)
++        // 为 ABSTK 提供词法和语法输出名。
++        TOKEN_NAME(CLAMPTK)
++        // 为 CLAMPTK 提供词法和语法输出名。
++        TOKEN_NAME(TIMESTK)
++        // 为 TIMESTK 提供词法和语法输出名。
++        TOKEN_NAME(FOREACHTK)
++        // 为 FOREACHTK 提供词法和语法输出名。
++        TOKEN_NAME(SHLTK)
++        // 为 SHLTK 提供词法和语法输出名。
++        TOKEN_NAME(SHRTK)
++        // 为 SHRTK 提供词法和语法输出名。
++        TOKEN_NAME(USHRTK)
++        // 为 USHRTK 提供词法和语法输出名。
++        TOKEN_NAME(DECTK)
++        // 为 DECTK 提供词法和语法输出名。
++        TOKEN_NAME(RANGETK)
++        // 为 RANGETK 提供词法和语法输出名。
++        TOKEN_NAME(POWTK)
++        // 为 POWTK 提供词法和语法输出名。
++        TOKEN_NAME(OUTTK)
++        // 为 OUTTK 提供词法和语法输出名。
++        TOKEN_NAME(INTOTK)
++        // 为 INTOTK 提供词法和语法输出名。
++        TOKEN_NAME(PLUSEQ)
++        // 为 PLUSEQ 提供词法和语法输出名。
++        TOKEN_NAME(MINUSEQ)
++        // 为 MINUSEQ 提供词法和语法输出名。
++        TOKEN_NAME(MULEQ)
++        // 为 MULEQ 提供词法和语法输出名。
++        TOKEN_NAME(DIVEQ)
++        // 为 DIVEQ 提供词法和语法输出名。
++        TOKEN_NAME(MODEQ)
++        // 为 MODEQ 提供词法和语法输出名。
++        TOKEN_NAME(XOREQ)
++        // 为 XOREQ 提供词法和语法输出名。
++        TOKEN_NAME(INVTTK)
++        // 为 INVTTK 提供词法和语法输出名。
++        TOKEN_NAME(QUESTK)
++        // 为 QUESTK 提供词法和语法输出名。
+ #undef TOKEN_NAME
+ // 用完就撤销临时宏 TOKEN_NAME，防止后续同名内容被替换。
+     }
+@@ -308,6 +430,19 @@
+ }
+ 
+ /* 返回整数 Token。原串和转换值分别看 lexeme 与 number，取数前留意 hasNumber。 */
++static unsigned digitOf(char c) {
++// 把合法的十六进制字符转成数值。
++    if (c >= '0' && c <= '9') return (unsigned)(c-'0');
++    // 十进制也复用这一分支。
++    if (c >= 'a' && c <= 'f') return (unsigned)(c-'a'+10);
++    // 小写字母表示 10 到 15。
++    if (c >= 'A' && c <= 'F') return (unsigned)(c-'A'+10);
++    // 大写字母的数值相同。
++    return 16;
++    // 超出所有支持的进制，通知读取循环停下。
++}
++static void addError(Lexer *, size_t);
++// 无效前缀或溢出仍通过原来的词法错误表报告。
+ static Token readNumber(Lexer *lexer) {
+ // 从这里往回看　Lexer.nextToken 会用到这个函数。
+     size_t begin = lexer->position;
+@@ -320,18 +455,39 @@
+     // 记录是否超出宿主整数范围。
+     Token token;
+     // 准备构造字面量。
+-    while (!atEnd(lexer) && isDigit(peek(lexer, 0))) {
+-    // 只要下一位仍是数字就继续。
+-        unsigned digit = (unsigned)(advance(lexer) - '0');
+-        // 字符减去字符零得到数值。
+-        if (!overflow) {
+-        // 已经溢出仍要读完原文，但不再做乘加。
+-            if (number > (UINT64_MAX - digit) / 10) overflow = 1;
+-            // 乘十加当前位前先判断是否会溢出。
+-            else number = number * 10 + digit;
+-            // 把新数字拼到个位。
+-        }
+-    }
++    unsigned base = 10;
++    // 没有前缀时保留原有十进制规则。
++    if (peek(lexer,0)=='0' && (peek(lexer,1)=='x' || peek(lexer,1)=='X')) base=16;
++    // 识别 0x 或 0X。
++    if (peek(lexer,0)=='0' && (peek(lexer,1)=='b' || peek(lexer,1)=='B')) base=2;
++    // 识别 0b 或 0B。
++    if (base!=10) {
++    // 先越过两个前缀字符。
++        advance(lexer);
++        // 吃掉开头的零。
++        advance(lexer);
++        // 吃掉进制字母。
++        if (digitOf(peek(lexer,0))>=base) overflow=1;
++        // 前缀后至少需要一位合法数字。
++    }
++    while (!atEnd(lexer) && digitOf(peek(lexer,0))<base) {
++    // 按本次进制判断是否继续。
++        unsigned digit=digitOf(advance(lexer));
++        // 取当前位并推进游标。
++        if (number>(UINT64_MAX-digit)/base) overflow=1;
++        // 在乘加之前检查上界。
++        else if (!overflow) number=number*base+digit;
++        // 累计字面量的数值。
++    }
++    if (base!=10 && (isDigit(peek(lexer,0)) || isLetter(peek(lexer,0)))) {
++    // 二进制不接受 2 到 9，两种前缀也不接受非法字母尾巴。
++        overflow=1;
++        // 登记错误并保持词法同步。
++        while (isDigit(peek(lexer,0)) || isLetter(peek(lexer,0))) advance(lexer);
++        // 消费剩余非法数字，避免拆成两个相邻整数。
++    }
++    if (overflow) addError(lexer,line);
++    // 统一按 a 报错。
+     token = makeToken(lexer, INTCON, begin, line);
+     // 把完整数字串归为 INTCON。
+     token.hasNumber = !overflow;
+@@ -339,7 +495,7 @@
+     if (!overflow) token.number = number;
+     // 保存数值供后续常量计算。
+     token.value = copyText(token.lexeme, token.lexemeLength);
+-    // 保留十进制文字，便于输出。
++    // 保留原始数字文字，便于输出。
+     token.valueLength = token.lexemeLength;
+     // 记录原有位数。
+     return token;
+@@ -450,6 +606,43 @@
+ 
+ /* 成功取出一个单词返回 1，文件结束返回 0。 */
+ /* 返回 1 时结果写进 *token。扫描完返回 0。多字符运算在这里决定一次吃几个字符。 */
++static TokenType pairType(char first, char second) {
++// 只匹配紧挨着的两个字符，注释和空白不跨越。
++    static const struct { const char *text; TokenType kind; } table[] = {
++    // 同一个表集中维护双字符扩展。
++        {"++", BET},
++        // 把 ++ 作为一个完整符号。
++        {"--", DECTK},
++        // 把 -- 作为一个完整符号。
++        {"->", RANGETK},
++        // 把 -> 作为一个完整符号。
++        {"**", POWTK},
++        // 把 ** 作为一个完整符号。
++        {"<<", OUTTK},
++        // 把 << 作为一个完整符号。
++        {">>", INTOTK},
++        // 把 >> 作为一个完整符号。
++        {"+=", PLUSEQ},
++        // 把 += 作为一个完整符号。
++        {"-=", MINUSEQ},
++        // 把 -= 作为一个完整符号。
++        {"*=", MULEQ},
++        // 把 *= 作为一个完整符号。
++        {"/=", DIVEQ},
++        // 把 /= 作为一个完整符号。
++        {"%=", MODEQ},
++        // 把 %= 作为一个完整符号。
++        {"^=", XOREQ},
++        // 把 ^= 作为一个完整符号。
++    };
++    for (size_t i=0;i<sizeof(table)/sizeof(table[0]);i++) {
++    // 逐项比较两个字符。
++        if (table[i].text[0]==first && table[i].text[1]==second) return table[i].kind;
++        // 交回命中的枚举。
++    }
++    return IDENFR;
++    // 标点路径不会返回标识符，借它标记没有匹配。
++}
+ static int nextToken(Lexer *lexer, Token *token) {
+ // 联动检查　Token.h 增枚举，tokenTypeName 补打印。单词进 keywords，符号进 nextToken。读完后拿旧符号、长符号和相似名字各测一次。
+     for (;;) {
+@@ -471,7 +664,7 @@
+         if (isLetter(c)) { *token = readIdentifier(lexer); return 1; }
+         // 名字或关键字整段交给 readIdentifier。
+         if (isDigit(c)) { *token = readNumber(lexer); return 1; }
+-        // 十进制字面量走数字分支。
++        // 十进制和带前缀字面量都走数字分支。
+         if (c == '\'' || c == '"') { *token = readQuoted(lexer); return 1; }
+         // 引号开头交给 readQuoted，内部符号不再单独分词。
+ 
+@@ -486,17 +679,27 @@
+          * 现在 peek(lexer, 0) 是紧跟着的字符。只有确定两字符组成一个记号才再 advance 一次。
+          * 两个符号之间如果隔着空格，不能为了凑成双字符记号而跳过它。
+          */
++        type=pairType(c,peek(lexer,0));
++        // 先尝试长符号，保留单字符的原有处理。
++        if (type!=IDENFR) {
++        // 双字符匹配成功。
++            advance(lexer);
++            // 吃掉相邻第二个字符。
++            *token=makeToken(lexer,type,begin,line);
++            // 原文覆盖两个字符。
++            return 1;
++            // 不再进入旧的单符号分支。
++        }
+         switch (c) {
+-        // 由首字符决定还要不要多读一位。新增 >>、++、-> 都从这里找相同前缀。
+-            /* i+++2 分成 i、++、+、2。i + +2 中两个加号不相邻，都保留为 PLUS。 */
+-            case '+': 
+-            // 第一个加号已由外层 advance 取走。
+-                type = PLUS; 
+-                // 先按单个加号处理，后面没有紧邻的加号就保留 PLUS。
+-                 if (peek(lexer, 0) == '+') { advance(lexer); type = BET; }
+-                 // 如果紧邻第二个加号，再吃一个字符，合成唯一的 BET。
+-                break;
+-                // 离开分支，不要再把第三个加号吃掉。
++        // 原来的 >=、<=、!=、==、&&、|| 仍由本分支处理。
++            case '?': type = QUESTK; break;
++            // 三目运算的第一个分隔符。
++            case '~': type = INVTTK; break;
++            // 按位取反。
++            case '^': type = BXORTK; break;
++            // 与单词 bitxor 共用后续路径。
++            case '+': type = PLUS; break;
++            // 双加号被提前识别，余下为普通加号。
+             case '-': type = MINU; break;
+             // 减号后面若是 > 可组合成区间符号，保留原来的负号和减法。
+             case '*': type = MULT; break;
+--- a/Parser.c
++++ b/Parser.c
+@@ -21,7 +21,7 @@
+ AstNode *parseBlockItem(Parser *parser);
+ // 提前声明。根据当前 Token 选择声明或语句，返回包住它的 BlockItem。
+ AstNode *parseExp(Parser *parser);
+-// 提前声明。返回普通 Exp，入口是 AddExp。不要把只允许普通值的位置随意扩大到整个条件。
++// 提前声明。普通 Exp 从逻辑或开始，再处理最低优先级的三目。
+ AstNode *parseUnaryOp(Parser *parser);
+ // 提前声明。吃掉一个获准的一元符号并包装为 UnaryOp。新增符号还要改调用者的入口判断。
+ AstNode *parseDecl(Parser *parser);
+@@ -33,7 +33,7 @@
+ AstNode *parseConstDecl(Parser *parser);
+ // 提前声明。读 const、基本类型和一组常量定义，最后检查分号。
+ AstNode *parseConstExp(Parser *parser);
+-// 提前声明。读加减层并包装成 ConstExp。到这里仅有树，真正整数值在 Codegen.constant 求。
++// 提前声明。读普通表达式并包装成 ConstExp。到这里仅有树，真正整数值在 Codegen.constant 求。
+ AstNode *parseFuncDef(Parser *parser);
+ // 提前声明。读普通函数头和 Block。若允许函数原型，右括号后要区分分号和函数体。
+ AstNode *parseFuncRParams(Parser *parser);
+@@ -430,7 +430,7 @@
+     } else {
+     // 不符合声明开头，交给语句入口决定具体形式。
+         AstNode *stmtNode = parseStmt(parser);
+-        // 其余交给语句入口，cin 应在 parseStmt 里接住。
++        // 其余交给语句入口，cin 在 parseStmtPart 里接住。
+         appendChild(BlockItem, stmtNode);
+         // 另一种情况把完整语句挂进块项。
+     }
+@@ -524,7 +524,33 @@
+     AstNode *UnaryExpNode = newNonterminal("UnaryExp");
+     // 先建同一个父节点，接下来由孩子的种类和顺序区分各种一元形式。
+ 
+-    if (check(parser, PLUS) || check(parser, MINU) || check(parser, NOT)){
++    if (check(parser,LENTK) || check(parser,SUMTK)) {
++    // 数组内建只读一个数组名。
++        take(parser,UnaryExpNode);
++        // 保留具体操作，后面靠它区分长度和求和。
++        expect(parser,LPARENT,UnaryExpNode);
++        // 读左括号。
++        appendChild(UnaryExpNode,parseLVal(parser));
++        // 用已有左值节点，语义层会拒绝标量与单个元素。
++        expect(parser,RPARENT,UnaryExpNode);
++        // 缺右括号报 j。
++        return UnaryExpNode;
++        // 数组名作为整体传入。
++    }
++    if (match(parser,MATCHTK,UnaryExpNode) || match(parser,ABSTK,UnaryExpNode) || match(parser,CLAMPTK,UnaryExpNode)) {
++    // match(x, k1, v1, k2, v2, fallback) 按次序匹配。
++        expect(parser,LPARENT,UnaryExpNode);
++        // 开始参数表。
++        if (!check(parser,RPARENT)) appendChild(UnaryExpNode,parseExp(parser));
++        // 空参数交给语义层报 d，非空时读第一项。
++        while (match(parser,COMMA,UnaryExpNode)) appendChild(UnaryExpNode,parseExp(parser));
++        // 先收齐候选项，由语义检查配对。
++        expect(parser,RPARENT,UnaryExpNode);
++        // 用原来的 j 恢复缺右括号。
++        return UnaryExpNode;
++        // 独立的前缀结构，不能落入普通函数解析。
++    }
++    if (check(parser, PLUS) || check(parser, MINU) || (check(parser, NOT) || check(parser, INVTTK))){
+     // 只判断当前能否走普通前缀。改成新的前缀要核对 isExpStart 和 parseUnaryOp。
+         appendChild(UnaryExpNode, parseUnaryOp(parser));
+         // 把一元符号包成 UnaryOp。后面判断正负号要到它的第一个孩子取 Token。
+@@ -533,7 +559,7 @@
+         // 递归读同一层，-a*b 只把 a 交给负号。若必须可写就改走 parseLVal。
+     } 
+     /* 前置 ++ 已经确定目标必须是左值，所以接 parseLVal。它也能读完整的 a[i]。 */
+-    else if (check(parser, BET)){
++    else if ((check(parser, BET) || check(parser, DECTK))){
+     // 当前词就是 ++，这里走前置形式。别先让普通一元分支拦走它。
+         appendChild(UnaryExpNode, parseUnaryOp(parser));
+         // 先挂 UnaryOp，其内部叶子是 BET，游标移到目标名字。
+@@ -560,7 +586,7 @@
+          */
+         AstNode * lval = parseLVal(parser);
+         // 先读完名字和可选下标，临时保留这棵树，尚未决定怎么挂。
+-        if(check(parser, BET)){
++        if((check(parser, BET) || check(parser, DECTK))){
+         // 现在看的才是整个左值后面的词，支持 a[i]++。
+             appendChild(UnaryExpNode, lval);
+             // 先挂 LVal。它在第一个位置就是后置写法的特征。
+@@ -610,16 +636,35 @@
+  * 最终三个直接孩子为 MulExp(a/b)、DIV、UnaryExp(c)。因此生成阶段可以按左、符号、右来取。
+  * 若新增同级二元运算，还要看 Semantic.c 的 allowed 和 Codegen.c 的运算分发。
+  */
++static AstNode *parsePowExp(Parser *parser) {
++// 幂比乘法紧，比一元前缀松。
++    AstNode *left=parseUnaryExp(parser);
++    // 没有幂时直接沿用原先的一元树。
++    if (!check(parser,POWTK)) return left;
++    // 看不到双星号就交回外层。
++    AstNode *node=newNonterminal("PowExp");
++    // 只为真正的幂运算增加这一层。
++    appendChild(node,left);
++    // 左边为底数。
++    take(parser,node);
++    // 先消费双星号，防止不推进的递归。
++    appendChild(node,parsePowExp(parser));
++    // 递归读右边，2**3**2 等于 2**9。
++    return node;
++    // 上层乘法把整棵幂树当成一个操作数。
++}
+ AstNode *parseMulExp(Parser *parser){
+ // 联动检查　同级加符号改 while 和 analyzeExpr 的 allowed。插入新层要改上一层的首项与右项，再登记新层名。核对 constant、expression，新 IR 再看 translate 和 arithmetic。
+     AstNode *MulExpNode_left = newNonterminal("MulExp");
+     // 先建只含首项的 MulExp，之后每多一个同级运算就多包一层。
+-    AstNode *UnaryExpNode = parseUnaryExp(parser);
+-    // 从更紧的 UnaryExp 读首项。插入新层时这处和下面的右项调用要一起改。
++    AstNode *UnaryExpNode = parsePowExp(parser);
++    // 从更紧的 PowExp 读首项。插入新层时这处和下面的右项调用要一起改。
+     appendChild(MulExpNode_left, UnaryExpNode);
+     // 把首项挂在左树下面，即使没有运算符也保留本层节点。
+ 
+-    while(check(parser, MULT) || check(parser, DIV) || check(parser, MOD)){
++    while(check(parser, MULT) || check(parser, DIV) || check(parser, MOD) ||
++          check(parser,BANDTK) || check(parser,BORTK) || check(parser,BXORTK) ||
++          check(parser,RANGETK) || check(parser,MINTK) || check(parser,MAXTK)){
+     // 下一词仍是乘、除、取余就继续。增加同级运算还要到 analyzeExpr 检查 allowed。
+         AstNode *parent = newNonterminal("MulExp");
+         // 为这次运算新建 MulExp 父节点，不能把三项直接塞回原左树。
+@@ -629,8 +674,8 @@
+         take(parser, parent);
+         // 把刚才看见的符号吃掉，放在两个操作数中间。
+ 
+-        AstNode *UnaryExpNode_next = parseUnaryExp(parser);
+-        // 右项也从 parseUnaryExp 开始，下一次同级运算由外面的循环处理。
++        AstNode *UnaryExpNode_next = parsePowExp(parser);
++        // 右项也从 parsePowExp 开始，下一次同级运算由外面的循环处理。
+         appendChild(parent, UnaryExpNode_next);
+         // 补上第三个孩子，现在按左树、符号、右项排列。
+ 
+@@ -675,16 +720,37 @@
+     // 返回完整的 AddExp 树，优先级更低的运算留给调用者。
+ }
+ 
+-/* 返回普通 Exp，入口是 AddExp。不要把只允许普通值的位置随意扩大到整个条件。 */
++/* 普通 Exp 从逻辑或开始，再处理最低优先级的三目。 */
++AstNode *parseLOrExp(Parser *parser);
++// 普通表达式现在可以用关系、短路和三目运算。
+ AstNode *parseExp(Parser *parser){
+-// 联动检查　这两个入口当前各自调用 parseAddExp。新运算比加法更松时，按题意分别接普通表达式、常量表达式和 parseRelExp，别漏任一个允许的位置。
++// 联动检查　本版 ConstExp 和 Cond 都调用 parseExp。比加法更松的新层要检查 parseRelExp 或更外层，常量题同步 constant。
+     AstNode *ExpNode = newNonterminal("Exp");
+     // 建普通表达式入口，区别于 Cond 和 ConstExp。
+-    AstNode *AddExpNode = parseAddExp(parser);
+-    // 普通 Exp 从加减层开始。只改 parseCond 不会扩大赋值右侧能接受的语法。
+-    appendChild(ExpNode, AddExpNode);
+-    // 只挂一个加法层孩子。若扩展更低优先级，从这一层改入口。
+-
++    AstNode *v=parseLOrExp(parser);
++    // 先读取优先级高于三目的完整条件。
++    while (v->firstChild==v->lastChild && v->firstChild && strcmp(v->name,"AddExp")) {
++    // 没有实际比较或逻辑操作时恢复旧 Exp 的树形。
++        AstNode *inner=v->firstChild;
++        // 取下唯一的子树，它仍然由返回的树持有。
++        v->firstChild=v->lastChild=NULL;
++        // 避免释放已经取下的孩子。
++        freeSyntaxTree(v);
++        // 清理无运算的空包装层。
++        v=inner;
++        // 继续找实际参与运算的层次。
++    }
++    appendChild(ExpNode,v);
++    // 三目条件或普通表达式值。
++    if (match(parser,QUESTK,ExpNode)) {
++    // 遇到问号才读两个分支。
++        appendChild(ExpNode,parseExp(parser));
++        // 问号后是真分支。
++        expect(parser,COLON,ExpNode);
++        // 冒号隔开两个分支。
++        appendChild(ExpNode,parseExp(parser));
++        // 递归使嵌套三目按右结合读取。
++    }
+     return ExpNode;
+     // 交给使用这个值的语句、下标或实参列表。
+ }
+@@ -696,8 +762,9 @@
+  */
+ int isExpStart(Parser *parser){
+ // 联动检查　新前缀能当表达式首词才扩 isExpStart。包成 UnaryOp 才扩 parseUnaryOp。后缀先排除 f()，读完 parseLVal 再看。同步 analyzeExpr、expression，允许常量再查 constant 和 constantChar。
+-    if (check(parser, INTCON) || 
+-    // 整数字面量可以起头，例如 return 3。
++    if (check(parser,LENTK) || check(parser,SUMTK) || check(parser,ABSTK) || check(parser,CLAMPTK) ||
++        check(parser, MATCHTK) || check(parser, INTCON) || 
++    // match 和整数字面量可以起头，例如 return 3。
+         check(parser, CHARCON) || 
+         // 字符字面量可以起头，例如 f('a')。
+         check(parser, LPARENT) || 
+@@ -706,11 +773,11 @@
+         // 这里的 + 是一元正号。新前缀 ++ 要有单独的记号。
+         check(parser, MINU) ||
+         // 这里的 - 是一元负号。只在中间出现的二元运算符不用登记。
+-        check(parser, NOT) ||
++        (check(parser, NOT) || check(parser, INVTTK)) ||
+         // 允许 !x 开头。添加其他独立前缀时在这一组并列判断。
+         check(parser, IDENFR) ||
+         // 旧的标识符入口保留，覆盖 i++、普通 i 和函数调用。
+-        check(parser, BET)) 
++        (check(parser, BET) || check(parser, DECTK))) 
+         // 允许 ++ 本身作为第一个词。用 ++i 单句、return ++i 和 f(++i) 验证。
+             return 1;
+             // 返回“可以开始”，没有消耗任何词。语法能否成立还要继续解析。
+@@ -724,7 +791,7 @@
+     AstNode *UnaryOpNode = newNonterminal("UnaryOp");
+     // 建运算符包装层。若直接 take 到 UnaryExp，得到的树会少这一层。
+ 
+-    if(check(parser, PLUS) || check(parser, MINU) || check(parser, NOT) || check(parser, BET)) 
++    if(check(parser, PLUS) || check(parser, MINU) || (check(parser, NOT) || check(parser, INVTTK)) || (check(parser, BET) || check(parser, DECTK))) 
+     // 前置和后置都调用这里，必须允许 BET，下面的 take 才能推进游标。
+         take(parser, UnaryOpNode);
+         // 取走符号，给下一层留下操作数。漏掉它可能让递归一直停在原处。
+@@ -768,11 +835,15 @@
+         // 读完数组长度后收右方括号，少了记 k。
+     }
+ 
+-    if(match(parser, ASSIGN, VarDefNode))
++    if(match(parser, ASSIGN, VarDefNode)) {
+     // 有等号才读初始化。声明时输入如果已经是普通函数调用，可以复用这条路。
+-        appendChild(VarDefNode, parseInitVal(parser));
++        if (check(parser,CINTK)) take(parser,VarDefNode);
++        // 局部标量可用 int x=cin，类型由外面的声明给出。
++        else appendChild(VarDefNode, parseInitVal(parser));
++        // 其他初始化仍按原来的表达式、列表或字符串处理。
+         // 解析等号后的初值，分号由外面的声明读取。
+ 
++    }
+     return VarDefNode;
+     // 返回一个变量的定义，逗号或分号由外层消费。
+ }
+@@ -863,10 +934,171 @@
+  * 若加 for，两个分号必须分清哪一段结束。可省略的初始化、条件、更新最好用不同节点名包住。
+  * 先看本段结束符再决定是否解析。parseStmt 会自己读分号，不宜拿它直接读右括号前的更新。
+  */
++static int assignmentStart(Parser *parser) {
++// 普通赋值、复合赋值和 for 子句使用同一识别条件。
++    return check(parser,ASSIGN) || check(parser,PLUSEQ) || check(parser,MINUSEQ) ||
++           check(parser,MULEQ) || check(parser,DIVEQ) || check(parser,MODEQ) || check(parser,XOREQ);
++           // 这里不吃词，语句分支负责保存实际符号。
++}
++static AstNode *parseClause(Parser *parser, TokenType stop) {
++// for 的初始化和更新允许逗号分隔的赋值或表达式。
++    AstNode *group=newNonterminal(stop==SEMICN?"ForInit":"ForStep");
++    // 两个区段分别命名，空子句也有节点。
++    if (stop==SEMICN && isDeclStartInBlock(parser)) {
++    // 允许 for(int i=0;...) 的声明写法。
++        appendChild(group,parseDecl(parser));
++        // 声明本身已经消费第一个分号。
++        return group;
++        // 不要重复读分号。
++    }
++    while (!check(parser,stop) && !atEnd(parser)) {
++    // 空子句直接交还外层。
++        AstNode *part=newNonterminal("Stmt");
++        // 复用原有赋值和表达式语句的语义及 IR。
++        size_t pos=parser->position, errors=parser->errorCount;
++        // 试读之前记录游标和诊断数。
++        AstNode *lv=check(parser,IDENFR)?parseLVal(parser):NULL;
++        // 名字可能是赋值，也可能是调用或后缀。
++        if (lv && assignmentStart(parser)) {
++        // 确定目标后保留左值树。
++            appendChild(part,lv);
++            // 把左边作为第一个孩子。
++            take(parser,part);
++            // 保留实际的赋值符号。
++        } else {
++        // 回到普通表达式的起点。
++            freeSyntaxTree(lv);
++            // 试读树不再需要。
++            parser->position=pos;
++            // 恢复原来的词。
++            parser->errorCount=errors;
++            // 同时撤销试读诊断。
++        }
++        appendChild(part,parseExp(parser));
++        // 读取赋值右侧或完整表达式。
++        appendChild(group,part);
++        // 按源程序次序保存每一项。
++        if (!match(parser,COMMA,group)) break;
++        // 没有下一个子句时退出。
++    }
++    expect(parser,stop,group);
++    // 前段在分号结束，末段在右括号结束。
++    return group;
++    // 返回有序子句列表。
++}
++static AstNode *parseStmtPart(Parser *parser,int allowElif);
++// 只允许前一个分支主动接入 elif。
+ AstNode *parseStmt(Parser *parser){
++// 普通语句入口。
++    return parseStmtPart(parser,0);
++    // 此处不能单独写 elif。
++}
++static AstNode *parseStmtPart(Parser *parser,int allowElif){
++// 分支链复用普通语句解析。
+ // 联动检查　新增关键词语句对照 printf，往后接 analyzeStmt 和 statement。名字开头的 += 在试读 LVal 后分流，保留原回退。能返回值的写法还要看表达式入口。
+     AstNode *stmtNode = newNonterminal("Stmt");
+     // 为整条语句建父节点。不同语句靠第一个孩子区分。
++    if (check(parser,CINTK) || check(parser,COUTTK)) {
++    // 两种流语句都有一个必选项和若干链式项。
++        int input=check(parser,CINTK);
++        // 输入要接地址，输出接字符串或普通表达式。
++        take(parser,stmtNode);
++        // 保存关键字供后两阶段区分方向。
++        do {
++        // 至少处理一次。
++            expect(parser,input?INTOTK:OUTTK,stmtNode);
++            // 消费 >> 或 <<。
++            if (input) appendChild(stmtNode,parseLVal(parser));
++            // 读完整左值，包括数组下标。
++            else if (!match(parser,STRCON,stmtNode)) appendChild(stmtNode,parseExp(parser));
++            // 字符串直接挂叶子，其余交给表达式。
++        } while (check(parser,input?INTOTK:OUTTK));
++        // 链式语句按原顺序排列。
++        expect(parser,SEMICN,stmtNode);
++        // 缺少分号沿用 i。
++        return stmtNode;
++        // 整句结束。
++    }
++    if (match(parser,SWAPTK,stmtNode)) {
++    // 交换两个可写目标。
++        expect(parser,LPARENT,stmtNode);
++        // 开始左值对。
++        appendChild(stmtNode,parseLVal(parser));
++        // 第一个地址。
++        expect(parser,COMMA,stmtNode);
++        // 两个目标之间的逗号。
++        appendChild(stmtNode,parseLVal(parser));
++        // 第二个地址。
++        expect(parser,RPARENT,stmtNode);
++        // 收右括号。
++        expect(parser,SEMICN,stmtNode);
++        // 结束语句。
++        return stmtNode;
++        // 交回交换节点。
++    }
++    if (check(parser,TIMESTK) || check(parser,FOREACHTK)) {
++    // 定次循环和数组遍历都只需要一个循环体。
++        int each=check(parser,FOREACHTK);
++        // 先记住是哪一种循环。
++        take(parser,stmtNode);
++        // 吃掉起始关键字。
++        expect(parser,LPARENT,stmtNode);
++        // 读取头部。
++        if (each) {
++        // foreach 使用已有变量保存元素副本。
++            appendChild(stmtNode,parseLVal(parser));
++            // 每一轮要写入的位置。
++            expect(parser,COLON,stmtNode);
++            // 冒号隔开目标与源数组。
++            appendChild(stmtNode,parseLVal(parser));
++            // 必须是已知长度的数组名。
++        } else appendChild(stmtNode,parseExp(parser));
++        // times 的次数是普通表达式。
++        expect(parser,RPARENT,stmtNode);
++        // 头部结束。
++        appendChild(stmtNode,parseStmt(parser));
++        // 循环体可以嵌套任何语句。
++        return stmtNode;
++        // 后面不额外消费分号。
++    }
++    if (match(parser,FORTK,stmtNode)) {
++    // 三段式 for。
++        expect(parser,LPARENT,stmtNode);
++        // 进入循环头。
++        appendChild(stmtNode,parseClause(parser,SEMICN));
++        // 初始化段自己读完分号。
++        if (!check(parser,SEMICN)) appendChild(stmtNode,parseCond(parser));
++        // 空条件表示一直循环。
++        expect(parser,SEMICN,stmtNode);
++        // 分隔条件和更新。
++        appendChild(stmtNode,parseClause(parser,RPARENT));
++        // 更新段消费右括号。
++        appendChild(stmtNode,parseStmt(parser));
++        // 最后一个直接 Stmt 是循环体。
++        return stmtNode;
++        // 结束循环解析。
++    }
++    if (check(parser,DOTK) || check(parser,REPEATTK)) {
++    // 两种后测循环的结构一致。
++        int until=check(parser,REPEATTK);
++        // repeat 以 until 收尾。
++        take(parser,stmtNode);
++        // 记录具体的循环方向。
++        appendChild(stmtNode,parseStmt(parser));
++        // 先读循环体。
++        expect(parser,until?UNTILTK:WHILETK,stmtNode);
++        // 根据开头识别对应关键字。
++        expect(parser,LPARENT,stmtNode);
++        // 条件开始。
++        appendChild(stmtNode,parseCond(parser));
++        // 保留条件结构和短路语义。
++        expect(parser,RPARENT,stmtNode);
++        // 条件结束。
++        expect(parser,SEMICN,stmtNode);
++        // 两种都要求尾分号。
++        return stmtNode;
++        // 交回完整循环。
++    }
+     if(match(parser, SEMICN, stmtNode)){
+     // 分号自己就是空语句，match 已经读完，不能再取一次。
+ 
+@@ -899,12 +1131,12 @@
+         AstNode *LValNode = parseLVal(parser);
+         // 试读完整左值，越过可能很长的数组下标，再看下一个词。
+ 
+-        if(check(parser, ASSIGN)){
+-        // 遇到等号才确认赋值。增加 += 一类运算时从这里分流。
++        if(assignmentStart(parser)){
++        // 遇到普通或复合赋值符号才确认赋值。
+             appendChild(stmtNode, LValNode);
+             // 确认写入后才把试读的树挂上去，后续才能安全回退其他情况。
+-            expect(parser, ASSIGN, stmtNode);
+-            // 将等号放在第二个位置。若允许 +=，此处也要能消费它。
++            take(parser, stmtNode);
++            // 将具体赋值符号放在第二个位置，生成阶段由它决定计算方式。
+             AstNode *ExpNode = parseExp(parser);
+             // 读右侧的值。cin 输入没有右侧表达式，值由运行时读取。
+             appendChild(stmtNode, ExpNode);
+@@ -938,9 +1170,9 @@
+         expect(parser, SEMICN, stmtNode);
+         // 分号不归表达式解析器，留到这里消费。
+     }
+-    else if(check(parser, IFTK)){
++    else if(check(parser, IFTK) || check(parser,UNLESSTK) || (allowElif && check(parser,ELIFTK))){
+     // 进入 if 分支。新增 unless 可沿用孩子顺序，在生成阶段交换真假出口。
+-        expect(parser, IFTK, stmtNode);
++        take(parser, stmtNode);
+         // 将 if 关键字挂在第一位，后续用它识别语句类别。
+         expect(parser, LPARENT, stmtNode);
+         // 进入条件区。
+@@ -951,7 +1183,9 @@
+         appendChild(stmtNode, parseStmt(parser));
+         // 先读真分支的一条完整语句。块本身也算一条语句。
+         if(match(parser, ELSETK, stmtNode)) appendChild(stmtNode, parseStmt(parser));
+-        // 若还有 else 就挂第二棵 Stmt。只取第一个 Stmt 会漏掉假分支。
++        // else 后接一条普通语句。
++        else if(check(parser,ELIFTK)) appendChild(stmtNode,parseStmtPart(parser,1));
++        // 若还有 elif 就将它作为第二棵 Stmt。只取第一个 Stmt 会漏掉假分支。
+     }
+     else if(check(parser, WHILETK)){
+     // 进入 while 分支。改循环先标清判断、循环体和退出的顺序。
+@@ -1048,14 +1282,14 @@
+     // 返回初值子树，由 VarDef 连接到等号后面。
+ }
+ 
+-/* 读加减层并包装成 ConstExp。到这里仅有树，真正整数值在 Codegen.constant 求。 */
++/* 读普通表达式并包装成 ConstExp。到这里仅有树，真正整数值在 Codegen.constant 求。 */
+ AstNode *parseConstExp(Parser *parser){
+-// 联动检查　这两个入口当前各自调用 parseAddExp。新运算比加法更松时，按题意分别接普通表达式、常量表达式和 parseRelExp，别漏任一个允许的位置。
++// 联动检查　本版 ConstExp 和 Cond 都调用 parseExp。比加法更松的新层要检查 parseRelExp 或更外层，常量题同步 constant。
+     AstNode *constExpNode = newNonterminal("ConstExp");
+     // 建常量表达式入口。能被语法接受还不代表可以在编译时求值。
+ 
+-    appendChild(constExpNode, parseAddExp(parser));
+-    // 与 Exp 共用加减层，但后面要交给 constant 求值，不能只改 expression。
++    appendChild(constExpNode, parseExp(parser));
++    // 与 Exp 共用完整表达式层，但后面要交给 constant 求值，不能只改 expression。
+ 
+     return constExpNode;
+     // 把常量表达式交给数组长度或常量初值等调用位置。
+@@ -1213,7 +1447,15 @@
+     expect(parser, RPARENT, funDefNode);
+     // 结束形参区，缺右括号时按 j 恢复。
+ 
++    if (match(parser,SEMICN,funDefNode)) {
++    // 右括号后遇到分号说明只有原型。
++        funDefNode->name="FuncDecl";
++        // 给声明独立的节点名，后端就不会把它当定义收集两次。
++        return funDefNode;
++        // 原型不带函数体。
++    }
+     appendChild(funDefNode, parseBlock(parser));
++    // 没有分号仍走原来的定义。
+     // 定义后面必须是函数体。若支持原型声明，应在这里先分流分号。
+ 
+     return funDefNode;
+@@ -1252,13 +1494,33 @@
+     // 交回参数列表，不在内部吃调用的右括号。
+ }
+ 
+-/* 组合加减层，处理大小比较。新增 <= 等变体先查 Lexer 是否正确分词。 */
++/* 移位由加减组成，比较再使用移位结果。 */
++static AstNode *parseShiftExp(Parser *parser) {
++// 移位单独插在加减与关系之间，演示左结合的新层。
++    AstNode *left=parseAddExp(parser);
++    // 加减优先级更高，先读完整加减式。
++    while (check(parser,SHLTK) || check(parser,SHRTK) || check(parser,USHRTK)) {
++    // 同级可连续出现。
++        AstNode *parent=newNonterminal("ShiftExp");
++        // 只有出现移位才建新节点。
++        appendChild(parent,left);
++        // 把之前读完的树作为新运算的左边。
++        take(parser,parent);
++        // 保存具体的移位方式。
++        appendChild(parent,parseAddExp(parser));
++        // 右侧再读加减层，同级下一项留给 while。
++        left=parent;
++        // 下一次运算以整个当前结果为左边。
++    }
++    return left;
++    // 没有移位时保留原来的 AddExp 树。
++}
+ AstNode *parseRelExp(Parser *parser){
+ // 联动检查　同级加符号改 while 和 analyzeExpr 的 allowed。插入新层要改上一层的首项与右项，再登记新层名。核对 constant、expression，新 IR 再看 translate 和 arithmetic。
+     AstNode *RelExpNode_left = newNonterminal("RelExp");
+     // 先建只含首项的 RelExp，之后每多一个同级运算就多包一层。
+-    AstNode *AddExpNode = parseAddExp(parser);
+-    // 从更紧的 AddExp 读首项。插入新层时这处和下面的右项调用要一起改。
++    AstNode *AddExpNode = parseShiftExp(parser);
++    // 从更紧的 ShiftExp 读首项。插入新层时这处和下面的右项调用要一起改。
+     appendChild(RelExpNode_left, AddExpNode);
+     // 把首项挂在左树下面，即使没有运算符也保留本层节点。
+ 
+@@ -1272,8 +1534,8 @@
+         take(parser, parent);
+         // 把刚才看见的符号吃掉，放在两个操作数中间。
+ 
+-        AstNode *UnaryExpNode_next = parseAddExp(parser);
+-        // 右项也从 parseAddExp 开始，下一次同级运算由外面的循环处理。
++        AstNode *UnaryExpNode_next = parseShiftExp(parser);
++        // 右项也从 parseShiftExp 开始，下一次同级运算由外面的循环处理。
+         appendChild(parent, UnaryExpNode_next);
+         // 补上第三个孩子，现在按左树、符号、右项排列。
+ 
+@@ -1386,8 +1648,8 @@
+ 
+ /* 条件入口，优先级依次下沉到逻辑或、逻辑与、相等和关系表达式。 */
+ /*
+- * Cond 从低优先级往高优先级调 LOrExp → LAndExp → EqExp → RelExp → AddExp。
+- * 本项目普通 Exp 直接从 AddExp 开始。若新增三目，先确认题目允许条件出现在哪里。
++ * Cond → Exp → LOrExp → LAndExp → EqExp → RelExp → ShiftExp → AddExp。
++ * 本版 Exp 包含比较、短路和三目。对照题面确认普通表达式是否允许这些扩展。
+  * 需要右结合时，解析冒号后的分支要能递归读另一个三目，不能照搬乘法层的左结合循环。
+  */
+ AstNode *parseCond(Parser *parser){
+@@ -1395,7 +1657,7 @@
+     AstNode *CondNode = newNonterminal("Cond");
+     // 建条件入口，if 和 while 都从这里开始。
+ 
+-    appendChild(CondNode, parseLOrExp(parser));
++    appendChild(CondNode, parseExp(parser));
+     // 条件从逻辑或开始，往下才能依次读到逻辑与、比较和算术层。
+ 
+     return CondNode;
+--- a/Symbol.h
++++ b/Symbol.h
+@@ -46,8 +46,12 @@
+     // 检查写常量的 h 时用这个字段。
+     int isArray;
+     // 声明是数组不代表 a[i] 也是数组。
++    int isParameter;
++    // 形参数组只有首地址，不能把指针宽度误当作元素数。
+     int isStatic;
+     // 区分静态对象和普通局部量。
++    int pendingDefinition;
++    // 函数是否只登记了原型，定义出现后清零。
+     int isFunction;
+     // 用于阻止把函数名当作普通变量。
+     ParamType *params;
+--- a/Semantic.c
++++ b/Semantic.c
+@@ -187,6 +187,10 @@
+         // 此表最多保存两个形参，扩展时留意容量。
+     } functions[] = {
+     // 下列条目按名字、返回、数量、形参顺序填写。
++        {"getint", TYPE_INT, 0, {{TYPE_INT, 0}, {TYPE_INT, 0}}},
++        // 兼容省略下划线的旧输入函数名。
++        {"getchar", TYPE_CHAR, 0, {{TYPE_INT, 0}, {TYPE_INT, 0}}},
++        // 与 get_char 共用运行时实现。
+         {"get_int", TYPE_INT, 0, {{TYPE_INT, 0}, {TYPE_INT, 0}}},
+         // 无参读整数，返回 int。cin 读整数复用它。
+         {"get_char", TYPE_CHAR, 0, {{TYPE_INT, 0}, {TYPE_INT, 0}}},
+@@ -329,6 +333,53 @@
+  * 若只做完检查就落到函数末尾，返回的 invalid 会让外层跳过后续检查。
+  * first 代表当前节点的第一个孩子。看树形用 named，看叶子的枚举值用 terminal。
+  */
++static ExprInfo writable(const AstNode *lv, Semantic *sem, int onlyInt){
++// 复用左值分析后再加写入限制，普通读取不走这里。
++    ExprInfo info=analyzeLVal(lv,sem);
++    // 检查名字、数组属性、下标类型。
++    if (!info.valid) return info;
++    // 未声明等情况已经报告，避免继续解引用。
++    Symbol *v=resolveLVal(lv,sem);
++    // 取回只读属性，数组元素也要查原声明。
++    if (v && v->isConst) semanticError(sem,nodeLine(lv),'h');
++    // 禁止改写常量。
++    if (!scalar(info) || (onlyInt && info.baseType!=TYPE_INT)) {
++    // 自增和自减只支持整数，其他操作允许字符。
++        semanticError(sem,nodeLine(lv),'e');
++        // 不能把整个数组当成一个写入单元。
++        info.valid=0;
++        // 阻止后面的类型连锁诊断。
++    }
++    return info;
++    // 保留元素类型供交换等语句检查。
++}
++static int intValue(const AstNode *n, Semantic *sem){
++// 整数专用的辅助检查。
++    ExprInfo x=analyzeExpr(n,sem);
++    // 递归检查整棵表达式，包括内部调用。
++    if (x.valid && (!scalar(x) || x.baseType!=TYPE_INT)) semanticError(sem,nodeLine(n),'e');
++    // 禁止数组、字符及空返回值。
++    return x.valid && scalar(x) && x.baseType==TYPE_INT;
++    // 在检查三目和匹配表达式后判断可用性。
++}
++static ExprInfo fixedArray(const AstNode *lv,Semantic *sem) {
++// 供数组内建和 foreach 共用。
++    ExprInfo x=analyzeLVal(lv,sem);
++    // 先检查声明及下标。
++    if (!x.valid) return x;
++    // 避免对未声明名字重复报错。
++    Symbol *v=resolveLVal(lv,sem);
++    // 取符号才能区分形参与实体数组。
++    if (!x.isArray || !v || v->isParameter) {
++    // 拒绝标量、数组元素和未知长度的形参。
++        semanticError(sem,nodeLine(lv),'e');
++        // 本版统一报类型不符。
++        x.valid=0;
++        // 阻止后续类型比较。
++    }
++    return x;
++    // 保留元素类型给 foreach。
++}
+ static ExprInfo analyzeExpr(const AstNode *node, Semantic *semantic){
+ // 联动检查　改孩子次序先看 first 和 nextSibling。新增优先级查 arithmetic、relation、logical 和 allowed。新返回类型要同 constantChar、expression 对上。
+     ExprInfo invalid = {0};
+@@ -343,6 +394,43 @@
+     // 定位第一个孩子，结合父节点名判断结构。
+     if(first == NULL) return invalid;
+     // 空包装层无法推出类型。
++    if (named(node,"Exp") && terminal(first->nextSibling,QUESTK)) {
++    // 类型检查时两臂都要检查，运行时才按需选一臂。
++        ExprInfo cond=analyzeExpr(first,semantic);
++        // 条件允许整数或字符标量。
++        if (cond.valid && !scalar(cond)) semanticError(semantic,nodeLine(first),'e');
++        // 数组和空值不能作条件。
++        int ok=intValue(first->nextSibling->nextSibling,semantic);
++        // 本版限定两臂返回 int。
++        ok=intValue(node->lastChild,semantic) && ok;
++        // 即使第一臂不合法也检查第二臂。
++        return ok && scalar(cond)?expressionType(TYPE_INT,0):invalid;
++        // 表达式的结果是整数。
++    }
++    if (terminal(first,LENTK) || terminal(first,SUMTK)) {
++    // 两个内建都返回整数。
++        fixedArray(childNamed(node,"LVal"),semantic);
++        // 排除没有可知长度的形参。
++        return expressionType(TYPE_INT,0);
++        // 整数长度或整数累加结果。
++    }
++    if (terminal(first,MATCHTK) || terminal(first,ABSTK) || terminal(first,CLAMPTK)) {
++    // 参数都是整数，个数取决于内建。
++    // match 的首项、各对键值和默认项均要求 int。
++        size_t count=0;
++        // 逗号和括号不计入参数。
++        for (const AstNode *p=first;p;p=p->nextSibling) if (named(p,"Exp")) {
++        // 只枚举当前层的表达式。
++            intValue(p,semantic);
++            // 未命中的分支也做静态检查。
++            count++;
++            // 记录实际项数。
++        }
++        if (terminal(first,ABSTK)?count!=1:terminal(first,CLAMPTK)?count!=3:(count<4 || count%2)) semanticError(semantic,nodeLine(first),'d');
++        // absval 一项，clamp 三项，match 至少一对键值和一个默认值。
++        return expressionType(TYPE_INT,0);
++        // 结果可以继续参与算术或作为实参。
++    }
+     if(named(node, "PrimaryExp"))
+     // 处理括号或单个基础值。
+         return analyzeExpr(terminal(first, LPARENT) ? first->nextSibling : first, semantic);
+@@ -357,16 +445,9 @@
+              * ++a[i] 的 first 是 UnaryOp。first->firstChild 是 ++ 叶子，first->nextSibling 才是 LVal。
+              * ++ 和 a 跨行时，报 h 取 a 的行号。下面的 analyzeExpr 仍需检查 i 有没有声明。
+              */
+-            if(terminal(first->firstChild, BET)){
+-            // 从 UnaryOp 下面的叶子判断是否为前置自增。
+-                Symbol *symbol = resolveLVal(first->nextSibling, semantic);
+-                // 真正的目标是右兄弟 LVal，查到的是声明属性。
+-                if(symbol != NULL && symbol->isConst) {
+-                // 名字查不到就不能解引用。下方递归分析负责未定义错误。
+-                    semanticError(semantic, nodeLine(first->nextSibling), 'h');
+-                    // 写只读变量记 h，取变量名所在行而非 ++ 的行。
+-                }
+-            }
++            if (terminal(first->firstChild,BET) || terminal(first->firstChild,DECTK))
++                return writable(first->nextSibling,semantic,1);
++                // 前缀的目标在第二个孩子，必须可写且为 int。
+             ExprInfo operand = analyzeExpr(first->nextSibling, semantic);
+             // 兄弟是操作数，符号的孩子才是词法叶子。
+             if(!operand.valid) return invalid;
+@@ -380,6 +461,8 @@
+             }
+             const Token *op = firstToken(first);
+             // 下钻到符号叶子取得具体操作。
++            if(op && op->type==INVTTK && operand.baseType!=TYPE_INT) semanticError(semantic,op->line,'e');
++            // 按位取反使用 32 位整数。
+             if(op != NULL && op->type == NOT) operand.baseType = TYPE_INT;
+             // 逻辑非的结果统一是 int，其他前缀要单独决定类型。
+             return operand;
+@@ -389,21 +472,8 @@
+          * a[i]++ 的第一个孩子已经是 LVal，与上面的 UnaryOp 分支并列。
+          * 普通 a[i] 在这里的第一个孩子是 PrimaryExp，所以读取 const 不会误入此分支。
+          */
+-        if(named(first, "LVal")){
+-        // 第一个孩子直接是 LVal，说明这里按后置自增处理。
+-            ExprInfo operand = analyzeLVal(first, semantic);
+-            // 分析目标本身和下标，a[i] 按元素看。
+-            if(!operand.valid) return invalid;
+-            // 左值分析已失败就返回无效，避免连锁报错。
+-
+-            Symbol *symbol = resolveLVal(first, semantic);
+-            // 查声明的只读标志，ExprInfo 不携带这个属性。
+-            if(symbol != NULL && symbol->isConst) semanticError(semantic, nodeLine(first), 'h');
+-            // 确认找到符号后才能判 const，写常量在目标行记 h。
+-
+-            return operand;
+-            // 返回目标的类型。此练习假设可写目标是 int 标量或元素，这里没有另外排除整个数组。
+-        }
++        if (named(first,"LVal")) return writable(first,semantic,1);
++        // 后缀的左值在第一位，检查与前缀相同。
+         if(terminal(first, LPARENT)){
+         // 首词是左括号，走显式类型转换。
+             const AstNode *operandNode = node->lastChild;
+@@ -433,7 +503,7 @@
+         return invalid;
+         // 未识别的一元树形，检查新增的孩子顺序。
+     }
+-    int arithmetic = named(node, "AddExp") || named(node, "MulExp");
++    int arithmetic = named(node, "AddExp") || named(node, "MulExp") || named(node,"PowExp") || named(node,"ShiftExp");
+     // 标记算术层。新建优先级节点要把节点名加到这里。
+     int relation = named(node, "RelExp") || named(node, "EqExp");
+     // 关系和相等层产生整型真值。
+@@ -470,9 +540,13 @@
+          * 新二元符号要放进它实际所在的文法层。只改 Parser 会在这里返回 invalid。
+          * 两边都要查类型，即使运行时可能短路。算术沿用左侧类型，关系和逻辑表达式返回 int。
+          */
+-        int allowed = (named(node, "AddExp") && (kind == PLUS || kind == MINU)) ||
++        int extra = kind==BANDTK || kind==BORTK || kind==BXORTK || kind==RANGETK || kind==MINTK || kind==MAXTK;
++// 这些扩展采用乘除优先级。
++        int shift=kind==SHLTK || kind==SHRTK || kind==USHRTK;
++        // 移位只能出现在新层，不能直接把它加进 MulExp 白名单。
++        int allowed = (named(node,"ShiftExp") && shift) || (named(node,"PowExp") && kind==POWTK) || (named(node, "AddExp") && (kind == PLUS || kind == MINU)) ||
+         // 加减只在 AddExp 合法。
+-                      (named(node, "MulExp") && (kind == MULT || kind == DIV || kind == MOD)) ||
++                      (named(node, "MulExp") && (extra || kind == MULT || kind == DIV || kind == MOD)) ||
+                       // 新增乘除同级符号要在这里放行，同时去改 parseMulExp、constant、expression。
+                       (named(node, "RelExp") && (kind == LSS || kind == LEQ || kind == GRE || kind == GEQ)) ||
+                       // 关系层允许四种大小比较。
+@@ -491,7 +565,7 @@
+         // 跨过符号去分析右侧，不能把符号本身交给 analyzeExpr。
+         if(!left.valid || !right.valid) return invalid;
+         // 任一侧已出错就停止。
+-        if(!scalar(left) || !scalar(right) || (!logical && !sameType(left, right))){
++        if(!scalar(left) || !scalar(right) || (!logical && !sameType(left, right)) || ((extra || shift || kind==POWTK) && left.baseType!=TYPE_INT)){
+         // 两侧都应是标量，非逻辑运算还要求类型一致。
+             semanticError(semantic, op->token->line, 'e');
+             // 在操作符所在行报告类型错误。
+@@ -627,6 +701,41 @@
+  * 字符串用解码后的 valueLength，是否计结尾零、少填能否补零、错报哪行都按当场规则。
+  * 验空列表、少一项、刚好、超一项。语义错误要在本阶段报告，不能只等 Codegen 失败。
+  */
++static void checkConstantSource(const AstNode *node,Semantic *sem,const Token *decl) {
++// 把只能在运行时取得的值拦在生成阶段之前。
++    if (!node || !node->name) return;
++    // 跳过空初值和纯标点。
++    const AstNode *head=node->firstChild;
++    // 查看结构首项，避免把运算符当变量。
++    if (named(node,"UnaryExp")) {
++    // 函数调用和自增自减都不能写进常量初值。
++        if (terminal(head,LENTK)) {
++            const Token *array=firstToken(childNamed(node,"LVal"));
++            // lenof 可以查普通数组，但不能在尚未登记地址时引用自身。
++            if (decl && array && !strcmp(array->lexeme,decl->lexeme)) semanticError(sem,array->line,'p');
++            // 自引用在生成环境里还没有完成登记。
++            return;
++        }
++        // lenof 只需要声明的长度，无需读取数组内容。
++        if (terminal(head,IDENFR) || named(head,"LVal") || (named(head,"UnaryOp") && (terminal(head->firstChild,BET) || terminal(head->firstChild,DECTK)))) {
++            semanticError(sem,nodeLine(node),'p');
++            // 本版用 p 表示常量位置出现运行时操作。
++            return;
++            // 同一个更新表达式不再重复报告目标。
++        }
++    }
++    if (named(node,"LVal")) {
++    // 数组元素也要看原数组是不是常量。
++        const Token *name=firstToken(node);
++        // 取使用位置的名字和行号。
++        Symbol *v=scopeLookup(sem->currentScope,name->lexeme,name->lexemeLength);
++        // 只查已有记录，未定义由 analyzeExpr 报 c。
++        if (v && (!v->isConst || (decl && v->name==decl->lexeme))) semanticError(sem,name->line,'p');
++        // 符号借用声明 Token 的文本地址，因此这里可用指针身份排除自身初值。
++    }
++    for (const AstNode *p=head;p;p=p->nextSibling) checkConstantSource(p,sem,decl);
++    // 继续检查下标、三目两臂和各个候选项。
++}
+ static void registerVarDef(const AstNode *node, BaseType type, Semantic *semantic, int isConst, int isStatic){
+ // 联动检查　声明和初值按每个定义分别看。长度是 ConstExp，实际数量只数列表内的值。语义阶段要报错就要能在这里取得长度，生成阶段的 Var.count 建立得更晚。
+     const Token *ident = firstToken(node);
+@@ -655,6 +764,8 @@
+     // 数组才需要长度检查。
+         ExprInfo size = analyzeExpr(bracket->nextSibling, semantic);
+         // 取得长度表达式的类型。这里还没有得到具体长度数值。
++        checkConstantSource(bracket->nextSibling,semantic,NULL);
++        // 长度只允许依赖已经可知的常量。
+         if(size.valid && (!scalar(size) || size.baseType != TYPE_INT))
+         // 长度必须是 int 标量。
+             semanticError(semantic, nodeLine(bracket->nextSibling), 'e');
+@@ -664,8 +775,14 @@
+     // 写入当前层，重名检查发生在这里。
+     const AstNode *init = childNamed(node, isConst ? "ConstInitVal" : "InitVal");
+     // 匹配声明对应的初值节点，允许没有 InitVal。
++    if (terminal(node->lastChild,CINTK) && (isStatic || symbol.isArray || semantic->currentScope==semantic->globalScope))
++        semanticError(semantic,ident->line,'e');
++        // 声明式输入仅用于自动局部标量，静态存储要求常量初值。
+     analyzeInitializer(init, type, symbol.isArray, semantic);
+     // 检查各项类型。若要比数量，另求长度的实际数值，不能拿 ExprInfo 当长度。
++    if (isConst || isStatic || semantic->currentScope==semantic->globalScope)
++        checkConstantSource(init,semantic,ident);
++        // 副作用与普通变量读不能出现在常量、静态或全局初值中。
+ }
+ 
+ /* 维护函数签名、形参作用域及返回要求。 */
+@@ -728,6 +845,8 @@
+         // 略过分隔符。
+         Symbol symbol = {0};
+         // 初始化一个局部形参符号。
++        symbol.isParameter=1;
++        // 标记源程序形参，实参数组长度没有随地址传进来。
+         symbol.baseType = readDeclType(param);
+         // 从 BType 得到基本类型。
+         for(const AstNode *child = param->firstChild; child != NULL; child = child->nextSibling){
+@@ -748,12 +867,47 @@
+         if(symbol.name != NULL) insertFunctionSymbol(semantic, semantic->currentScope, &symbol);
+         // 形参名放在函数内，不能污染全局表。
+     }
+-    if(ident != NULL){
+-    // 仅普通函数名需要注册。
+-        if(insertFunctionSymbol(semantic, saved, &function) != 1) free(function.params);
+-        // 在外层先登记再分析函数体，允许自己递归调用。插入失败就回收签名。
+-    } else free(function.params); /* main is not an output symbol. */
+-    // 没有普通名字时释放临时参数表。
++    int prototype=named(node,"FuncDecl");
++    // 原型与定义共用形参分析。
++    function.pendingDefinition=prototype;
++    // 新出现的原型要在文件末检查是否实现。
++    if (ident) {
++    // main 没有普通函数标识符。
++        Symbol *old=scopeFindLocal(saved,function.name,function.name_length);
++        // 只查当前全局层，不把同名运行库当成重复声明。
++        if (!old) {
++        // 首次遇到这个函数。
++            if (insertFunctionSymbol(semantic,saved,&function)!=1) free(function.params);
++            // 登记成功后由作用域持有参数表。
++        } else {
++        // 名字已经存在，核对两套签名。
++            int same=old->isFunction && old->baseType==function.baseType && old->paramCount==function.paramCount;
++            // 先比返回值和参数个数。
++            for (size_t i=0;same && i<function.paramCount;i++) {
++            // 再逐项比较类型和数组属性，忽略形参名。
++                ParamType a=old->params[i], b=function.params[i];
++                // 按位置配对。
++                same=a.baseType==b.baseType && a.isArray==b.isArray;
++                // int 与 int 数组不能互换。
++            }
++            if (!old->isFunction || (!prototype && !old->pendingDefinition)) semanticError(semantic,function.line,'b');
++            // 变量同名或出现第二个函数体。
++            else if (!same) semanticError(semantic,function.line,'e');
++            // 原型与定义冲突。
++            if (!prototype) old->pendingDefinition=0;
++            // 定义到达，避免再报一次缺失定义。
++            free(function.params);
++            // 保留第一次插入的签名，释放本次临时副本。
++        }
++    } else free(function.params);
++    // main 不需要登记形参表。
++    if (prototype) {
++    // 原型没有主体和返回语句。
++        semantic->currentScope=saved;
++        // 退出原型的形参作用域。
++        return;
++        // 不能再检查函数末尾的 return。
++    }
+     BaseType savedReturn = semantic->returnType;
+     // 暂存调用本函数前的返回类型环境。
+     size_t savedLoop = semantic->loopDepth, savedSwitch = semantic->switchDepth;
+@@ -819,7 +973,7 @@
+             // 反斜杠和后面一位成对跳过，转义内容不算占位符。
+             if(format->lexeme[i] == '%' && i + 2 < format->lexemeLength &&
+             // 看见百分号并确认后面还有一位有效内容。
+-               strchr("dcs", format->lexeme[i + 1]) != NULL){formats++; i++;}
++               strchr("dcsb", format->lexeme[i + 1]) != NULL){formats++; i++;}
+                // 只数 d、c、s 三种格式，命中后越过格式字母。加格式要同步第二遍。
+         }
+     }
+@@ -841,8 +995,8 @@
+             // 跳过一个完整转义对。
+             if(format->lexeme[cursor] == '%' && cursor + 2 < format->lexemeLength &&
+             // 确认是百分号并且下一字符还在引号内。
+-               strchr("dcs", format->lexeme[cursor + 1]) != NULL){
+-               // 第二遍也只接受 d、c、s。两处列表和 Codegen.print 必须一致。
++               strchr("dcsb", format->lexeme[cursor + 1]) != NULL){
++               // 第二遍也只接受 d、c、s、b。两处列表和 Codegen.print 必须一致。
+                 spec = format->lexeme[cursor + 1]; cursor += 2; break;
+                 // 记住格式字母，游标越过两位，停下来检查当前参数。
+             }
+@@ -851,8 +1005,8 @@
+         }
+         if(args == formats && info.valid && spec != 0){
+         // 只有个数一致、表达式有效且配对成功才进一步比较。
+-            ExprInfo expected = expressionType(spec == 'd' ? TYPE_INT : TYPE_CHAR, spec == 's');
+-            // %d 要 int，%c 要 char，%s 要 char 数组。最后一个参数区分数组与标量。
++            ExprInfo expected = expressionType((spec == 'd' || spec == 'b') ? TYPE_INT : TYPE_CHAR, spec == 's');
++            // %d 和 %b 要 int，%c 要 char，%s 要 char 数组。最后一个参数区分数组与标量。
+             if(!sameType(info, expected)) semanticError(semantic, nodeLine(node), 'e');
+             // 类型或数组属性不同报 e。若是新格式还要定义这里的预期类型。
+         }
+@@ -943,10 +1097,80 @@
+     // 由 Stmt 的首孩子决定分支。printf 与 cin 的首项是关键字，赋值的首项是 LVal。
+     if(first == NULL) return;
+     // 没有内容就结束。
++    if (terminal(first,CINTK) || terminal(first,SWAPTK)) {
++    // 输入和交换都需要检查每个目标。
++        ExprInfo prev={0};
++        // 保存交换语句中第一个目标的类型。
++        for (const AstNode *p=first;p;p=p->nextSibling) if (named(p,"LVal")) {
++        // 跳过关键字和标点。
++            ExprInfo x=writable(p,semantic,0);
++            // 每个左值单独查类型和常量属性。
++            if (terminal(first,SWAPTK) && prev.valid && x.valid && !sameType(prev,x)) semanticError(semantic,nodeLine(p),'e');
++            // 交换要求两个对象类型相同。
++            prev=x;
++            // 链式输入允许两个目标的类型不同。
++        }
++        return;
++        // 不再按普通赋值解释。
++    }
++    if (terminal(first,COUTTK)) {
++    // 输出允许标量、字符串和字符数组。
++        for (const AstNode *p=first;p;p=p->nextSibling) if (named(p,"Exp")) {
++        // 字面字符串不需要额外类型推断。
++            ExprInfo x=analyzeExpr(p,semantic);
++            // 检查实参本身。
++            if (x.valid && !scalar(x) && !(x.isArray && x.baseType==TYPE_CHAR)) semanticError(semantic,nodeLine(p),'e');
++            // 拒绝空返回和整数数组。
++        }
++        return;
++        // 一条输出链检查完毕。
++    }
++    if (terminal(first,TIMESTK) || terminal(first,FOREACHTK)) {
++    // 遍历与定次循环不声明新变量。
++        if (terminal(first,TIMESTK)) intValue(childNamed(node,"Exp"),semantic);
++        // 循环次数要求 int。
++        else {
++        // foreach 要分别检查接收者和源数组。
++            const AstNode *lv=childNamed(node,"LVal");
++            // 第一个直接左值是接收者。
++            ExprInfo target=writable(lv,semantic,0);
++            // 常量、整数组均不可写作目标。
++            ExprInfo source=fixedArray(lv->nextSibling->nextSibling,semantic);
++            // 跳过冒号取源。
++            if (target.valid && source.valid && target.baseType!=source.baseType) semanticError(semantic,nodeLine(lv),'e');
++            // 元素类型必须一致。
++        }
++        semantic->loopDepth++;
++        // 开始允许 break 和 continue。
++        visitNode(childNamed(node,"Stmt"),semantic);
++        // 只遍历主体，头部已经检查过。
++        semantic->loopDepth--;
++        // 离开循环恢复层数。
++        return;
++        // 避免重复检查。
++    }
++    if (terminal(first,FORTK) || terminal(first,DOTK) || terminal(first,REPEATTK)) {
++    // 进入新增循环时同步维护嵌套深度。
++        Scope *outer=semantic->currentScope;
++        // 退出 for 后恢复原作用域。
++        if (terminal(first,FORTK)) semantic->currentScope=createScope(semantic,outer);
++        // 循环头声明只在本循环可见。
++        semantic->loopDepth++;
++        // 允许体内 break 和 continue。
++        for (const AstNode *p=first;p;p=p->nextSibling) visitNode(p,semantic);
++        // 初始化、条件、更新和循环体均检查一次。
++        semantic->loopDepth--;
++        // 恢复循环嵌套层数。
++        semantic->currentScope=outer;
++        // 恢复被循环变量遮蔽的名字。
++        return;
++        // 防止普通遍历重复登记。
++    }
+     if(named(first, "LVal")){
+     // 仅当第一项为 LVal 才按赋值处理。cin 的目标在关键字后，要另找 LVal。
+         const AstNode *assign = first->nextSibling;
+         // 第二项是赋值号，右值在它的下一个兄弟位置。
++        // 复合赋值和普通赋值共享同型、标量和只读检查。
+         ExprInfo left = analyzeLVal(first, semantic);
+         // 检查目标名字和下标。新增写操作应保留这一句并传自己的 LVal。
+         const Token *name = firstToken(first);
+@@ -1027,7 +1251,7 @@
+ // 从树根或子树递归分派。进入块创建新作用域，离开时恢复。已有专用函数的节点会提前返回。
+     if(node == NULL || node->name == NULL) return;
+     // 叶子没有单独的语义任务。
+-    if(named(node, "FuncDef") || named(node, "MainFuncDef")){
++    if(named(node,"FuncDecl") || named(node, "FuncDef") || named(node, "MainFuncDef")){
+     // 普通函数与主函数共用入口。
+         analyzeFunction(node, semantic); return;
+         // 分析形参、函数体及末尾返回，然后停止当前层遍历。
+@@ -1151,6 +1375,13 @@
+     // 从文件级声明开始查找。
+     visitNode(root, &semantic);
+     // 遍历全树，检查类型并建表。
++    for (size_t i=0;i<semantic.globalScope->symbolCount;i++) {
++    // 全部顶层声明处理完后再判定是否缺定义。
++        Symbol *f=&semantic.globalScope->symbols[i];
++        // 拿到当前全局符号。
++        if (f->pendingDefinition) semanticError(&semantic,f->line,'c');
++        // 本练习要求普通原型最终都在同一文件定义。
++    }
+     int success = writeSymbols(&semantic);
+     // 先输出，再回收表项。
+     for(size_t i = semantic.scopeCount; i > 0; --i) scopeFree(semantic.scopes[i - 1]);
+--- a/Codegen.h
++++ b/Codegen.h
+@@ -4,10 +4,12 @@
+ // 标记已经包含过本文件，下一次跳过重复定义。
+ #include "Ast.h"
+ // 引入语法树节点和挂接、释放接口。
++#include "Parser.h"
++// 共享诊断表，数组长度求出后才能比较初值数。
+ #include <stdio.h>
+ // 引入文件流和格式化读写。
+ /* Generate LLVM 12 typed-pointer IR. Does not read standard input. */
+-int codegenWrite(const AstNode *root, FILE *out);
++int codegenWrite(const AstNode *root, FILE *out, Parser *diagnostics, int strictInit);
+ // 接口。从根节点生成完整 IR 模块，传入已打开的输出流。返回 1 表示成功。
+ #endif
+ // 结束本头文件的防重复包含区域。
+--- a/Codegen.c
++++ b/Codegen.c
+@@ -85,6 +85,10 @@
+ // call 与 function 必须读同一份签名。
+ typedef struct Context {
+ // 把模块内的生成状态集中在 c 中。
++    Parser *diagnostics;
++    // 复用前端的行号和错误排序。
++    int strictInit;
++    // 严格模式要求显式初值恰好填满数组。
+     FILE *globals, *functions, *body, *allocations;
+     // 依次缓存全局定义、函数、当前函数体和入口分配。
+     Mem *mem;
+@@ -375,6 +379,8 @@
+     // 普通基本表达式可能有括号。
+         return constantChar(c, tok(a, LPARENT) ? a->nextSibling : a);
+         // 跳过左括号向内查，避免拿括号当数值。
++    if (tok(a,MATCHTK) || tok(a,ABSTK) || tok(a,CLAMPTK) || tok(a,LENTK) || tok(a,SUMTK)) return 0;
++    // 这些内建的结果都是整数。
+     if (named(n, "UnaryExp")) {
+     // 一元表达式可能改变宽度。
+         if (tok(a, LPARENT))
+@@ -386,6 +392,8 @@
+             return first(a)->type == NOT ? 0 : constantChar(c, a->nextSibling);
+             // 逻辑非统一返回整数，其他沿用操作数类型。
+     }
++    if (a->nextSibling && (named(n,"Exp") || named(n,"RelExp") || named(n,"EqExp") || named(n,"LAndExp") || named(n,"LOrExp"))) return 0;
++    // 三目、比较和逻辑运算的结果为整数。
+     return constantChar(c, a);
+     // 普通算术沿左树继续查询。
+ }
+@@ -433,6 +441,62 @@
+     // 括号不会改变常量的值。
+         return constant(c, tok(a, LPARENT) ? a->nextSibling : a);
+         // 跳过括号或直接计算唯一孩子。
++    if (tok(a,LENTK) || tok(a,SUMTK)) {
++    // 编译期只允许对常量数组求和，长度可来自普通数组。
++        Var *v=lookup(c,first(child(n,"LVal"))->lexeme);
++        // 按最近作用域定位实体数组。
++        if (tok(a,LENTK)) return (int32_t)v->count;
++        // 长度由声明时求出的值给出。
++        if (!v->constant) fail(c,"sumof requires a constant array here");
++        // 静态求值不能依赖运行时写入。
++        uint32_t sum=0;
++        // 以低 32 位累加。
++        for (size_t i=0;i<v->count;i++) sum+=(uint32_t)v->values[i];
++        // 包含未显式初始化的零元素。
++        return (int32_t)sum;
++        // 结果以 int 解释。
++    }
++    if (tok(a,ABSTK) || tok(a,CLAMPTK)) {
++    // 常量绝对值和限幅。
++        const AstNode *p=child(n,"Exp");
++        // 首项是被处理的数。
++        int32_t x=constant(c,p);
++        // 求值一次。
++        if (tok(a,ABSTK)) return x<0?(int32_t)(0u-(uint32_t)x):x;
++        // 最小负整数保留低 32 位。
++        p=p->nextSibling->nextSibling;
++        // 越过逗号指向下界。
++        int32_t lo=constant(c,p);
++        // 取得下界。
++        int32_t hi=constant(c,p->nextSibling->nextSibling);
++        // 取得上界。
++        if (x<lo) x=lo;
++        // 先取较大者。
++        return x>hi?hi:x;
++        // 再取较小者。
++    }
++    if (tok(a,MATCHTK)) {
++    // 编译期匹配与运行时一致，跳过不需要的候选值。
++        const AstNode *p=child(n,"Exp");
++        // 取第一个选择表达式。
++        int32_t key=constant(c,p);
++        // 只计算一次。
++        while (p && p->nextSibling && tok(p->nextSibling,COMMA)) {
++        // 逗号后可能是键或默认项。
++            p=p->nextSibling->nextSibling;
++            // 进入下一个键。
++            if (!tok(p->nextSibling,COMMA)) return constant(c,p);
++            // 最后一个表达式是默认值。
++            int32_t k=constant(c,p);
++            // 先求键值。
++            p=p->nextSibling->nextSibling;
++            // 取候选的结果表达式。
++            if (key==k) return constant(c,p);
++            // 命中时直接返回，后面的项都不会执行。
++        }
++        fail(c,"missing match default");
++        // 正常程序已经在语义层检查了数量。
++    }
+     if (named(n, "UnaryExp")) {
+     // 一元规则也有编译期路径。
+         if (named(a, "UnaryOp")) {
+@@ -441,6 +505,10 @@
+             // 计算该符号右边的值一次。
+             TokenType op = first(a)->type;
+             // 取得符号叶子的类别。
++            if (op==BET || op==DECTK) fail(c,"update in constant expression");
++            // 自增自减需要实际写回，不能当常量。
++            if (op==INVTTK) return (int32_t)~(uint32_t)x;
++            // 按位取反使用 32 位模式。
+             int32_t result = op == MINU ? (int32_t)(0u - (uint32_t)x) : op == NOT ? !x : x;
+             // 负号做零减，逻辑非判断零，正号原样返回。新前缀别误入默认路径。
+             return constantChar(c, n) ? (int32_t)(uint8_t)result : result;
+@@ -453,15 +521,8 @@
+             return dtype(n) ? (int32_t)(uint8_t)x : x;
+             // 按目标类型决定是否截断。
+         }
+-        if(named(a, "LVal")){
+-        // 仅在编译期求值函数中检查后置树形。练习约定自增只出现在运行时。
+-            int32_t x = constant(c, a);
+-            // 尝试取编译期值，这里不会发出读写指令。
+-            int32_t result = x + 1;
+-            // 这里只算 x 加一，既没有写回也不符合后置返回旧值的规则，不可当自增模板。
+-            return constantChar(c, n) ? (int32_t)(uint8_t)result : result;
+-            // 按常量宽度返回。带副作用的自增应走 expression，若题面禁止常量自增应在语义层拦截。
+-        }
++        if (named(a,"LVal")) fail(c,"postfix update in constant expression");
++        // 后缀更新同样不能在编译期执行。
+         if (tok(a, IDENFR))
+         // 函数调用在此层首项为名字。
+             fail(c, "function call in constant expression");
+@@ -477,12 +538,81 @@
+     // 如果没有直接的运算符叶子。
+         return constant(c, a);
+         // 拆去单层包装继续求值。
+-    int32_t l = constant(c, a), r = constant(c, op->nextSibling);
++    int32_t l=constant(c,a);
++    // 先计算左操作数。
++    if (tok(op,QUESTK)) return constant(c,l?op->nextSibling:n->lastChild);
++    // 三目只计算被选择的分支。
++    if (tok(op,AND) && !l) return 0;
++    // 左边为假，逻辑与提前结束。
++    if (tok(op,OR) && l) return 1;
++    // 左边为真，逻辑或提前结束。
++    int32_t r=constant(c,op->nextSibling);
++    // 只有需要时才计算右边。
+     // 左右子树各算一次，不产生 LLVM 指令。
+     int32_t result = 0;
+     // 暂存本次计算结果。
+     switch (op->token->type) {
+     // 按词法类别选择宿主 C 运算，另一条路径在 expression。
++    case EQL: return l==r;
++    // 相等。
++    case NEQ: return l!=r;
++    // 不等。
++    case LSS: return l<r;
++    // 小于。
++    case LEQ: return l<=r;
++    // 小于等于。
++    case GRE: return l>r;
++    // 大于。
++    case GEQ: return l>=r;
++    // 大于等于。
++    case AND: case OR: return r!=0;
++    // 已排除左侧短路，右侧决定结果。
++    case SHLTK: return (int32_t)((uint32_t)l<<((uint32_t)r&31));
++    // 先转无符号，左移按低 32 位截断。
++    case USHRTK: return (int32_t)((uint32_t)l>>((uint32_t)r&31));
++    // 逻辑右移高位补零。
++    case SHRTK: {
++    // 算术右移显式补符号，避免依赖宿主负数右移规则。
++        uint32_t amount=(uint32_t)r&31;
++        // 只保留低五位，范围是 0 到 31。
++        return l<0?(int32_t)~(~(uint32_t)l>>amount):(int32_t)((uint32_t)l>>amount);
++        // 负数先反相右移，再反相补一。
++    }
++    case BANDTK: return l&r;
++    // 常量按位与。
++    case BORTK: return l|r;
++    // 常量按位或。
++    case BXORTK: return l^r;
++    // 常量按位异或。
++    case MINTK: return l<r?l:r;
++    // 较小的整数。
++    case MAXTK: return l>r?l:r;
++    // 较大的整数。
++    case RANGETK: {
++    // 闭区间求和，反向区间按空集处理。
++        int64_t count=(int64_t)r-l+1;
++        // 减法前先扩大类型。
++        return l>r ? 0 : (int32_t)((((int64_t)l+r)*count)/2);
++        // 两端均为 int32，先用宽整数完成计算再取低 32 位。
++    }
++    case POWTK: {
++    // 平方求幂，每轮处理指数最低一位。
++        uint32_t x=(uint32_t)l, y=1;
++        // 无符号乘法保留低 32 位。
++        if (r<0) return 0;
++        // 本练习约定负指数为零。
++        while (r) {
++        // 指数为零时保留乘法单位元。
++            if (r&1) y*=x;
++            // 当前位为一时把因子乘进结果。
++            x*=x;
++            // 下一位使用平方后的底数。
++            r/=2;
++            // 丢弃处理完的低位。
++        }
++        return (int32_t)y;
++        // 约定 0**0 也为 1。
++    }
+     case PLUS:
+     // 加法分支。
+         result = (int32_t)((uint32_t)l + (uint32_t)r);
+@@ -668,6 +798,250 @@
+  *   3. 回到 statement，它拿 %v6 写入 x。生成器里的 return 只把信息交还上一层 C 函数。
+  * 源程序的 return 语句需要发出 LLVM ret 指令。这是两个不同动作。
+  */
++static Value readAt(Context *c, Value p) {
++// 从已计算的地址读取，避免重算有副作用的下标。
++    Value v={p.ch,0,reg(c)};
++    // 返回标量，沿用地址的元素宽度。
++    emit(c,"  %s = load %s, %s* %s\n",v.text,ty(p.ch),ty(p.ch),p.text);
++    // 取值时才产生 load。
++    return v;
++    // 返回新的 SSA 名。
++}
++static void writeAt(Context *c, Value p, Value x) {
++// 写入之前统一类型。
++    x=cast(c,x,p.ch);
++    // 必要时转为字符或整数。
++    emit(c,"  store %s %s, %s* %s\n",ty(p.ch),x.text,ty(p.ch),p.text);
++    // 写回先前计算的同一个位置。
++}
++static Value scratch(Context *c) {
++// 分支汇合或循环携带值时申请一个局部整型槽。
++    Value p={0,0,reg(c)};
++    // 槽的名字也必须唯一。
++    fprintf(c->allocations,"  %s = alloca i32\n",p.text);
++    // 放在函数入口统一分配，不能在每轮运行时扩栈。
++    return p;
++    // 返回地址，配合 readAt 和 writeAt。
++}
++static Value binaryIR(Context *c, const char *op, Value x, Value y) {
++// 同宽二元运算共用一条输出模板。
++    Value r={x.ch,0,reg(c)};
++    // 结果使用新编号。
++    emit(c,"  %s = %s %s %s, %s\n",r.text,op,ty(x.ch),x.text,y.text);
++    // 操作码由调用者明确指定。
++    return r;
++    // 后续运算直接引用它的文本。
++}
++static Value testIR(Context *c, const char *pred, Value x, Value y) {
++// 将比较结果从一位扩展到整数 0 或 1。
++    const char *b=reg(c), *z=reg(c);
++    // 比较和扩展各需要一个编号。
++    emit(c,"  %s = icmp %s %s %s, %s\n",b,pred,ty(x.ch),x.text,y.text);
++    // 比较两个同宽值。
++    emit(c,"  %s = zext i1 %s to i32\n",z,b);
++    // 得到可参与普通算术的整数。
++    return (Value){0,0,z};
++    // 作为整数值交给调用者。
++}
++static void branchIR(Context *c,Value flag,const char *yes,const char *no) {
++// 按已有值选择控制流出口。
++    const char *b=reg(c);
++    // 为真假判断单独命名。
++    emit(c,"  %s = icmp ne %s %s, 0\n",b,ty(flag.ch),flag.text);
++    // 非零代表真。
++    emit(c,"  br i1 %s, label %%%s, label %%%s\n",b,yes,no);
++    // 只进入一个后继。
++    c->terminated=1;
++    // 防止重复添加终结指令。
++}
++static Value rangeSum(Context *c,Value l,Value r) {
++// 用端点配对求闭区间和，结果保留低 32 位。
++    Value one=val(c,0,1);
++    // 奇偶判断需要常量一。
++    Value d=binaryIR(c,"sub",r,l);
++    // 有效区间的右减左按无符号距离解释。
++    Value half=binaryIR(c,"udiv",d,val(c,0,2));
++    // 距离除二取下整，支持跨越正负边界。
++    Value pairs=binaryIR(c,"sub",d,half);
++    // 左右配对共 ceil(d/2) 对。
++    Value ends=binaryIR(c,"add",l,r);
++    // 每一对的和相同。
++    Value sum=binaryIR(c,"mul",pairs,ends);
++    // 先计算所有完整的对。
++    Value even=binaryIR(c,"sub",one,binaryIR(c,"and",d,one));
++    // 距离为偶数表示还有一个中点。
++    Value mid=binaryIR(c,"add",l,half);
++    // 计算中间那项。
++    sum=binaryIR(c,"add",sum,binaryIR(c,"mul",even,mid));
++    // 有中点时补上它，避免先乘后除溢出。
++    return binaryIR(c,"mul",sum,testIR(c,"sle",l,r));
++    // 起点大于终点时返回零。
++}
++static Value powerIR(Context *c,Value x,Value n) {
++// 运行时快速幂，输入值只求过一次。
++    Value base=scratch(c), exp=scratch(c), acc=scratch(c);
++    // 三格分别存当前因子、剩余指数、累积结果。
++    Value zero=val(c,0,0), one=val(c,0,1);
++    // 准备两个循环常量。
++    writeAt(c,base,x);
++    // 第一轮因子是底数。
++    writeAt(c,exp,n);
++    // 指数从输入值开始。
++    writeAt(c,acc,testIR(c,"sge",n,zero));
++    // 非负指数初始化为 1，负指数直接得到 0。
++    const char *test=label(c), *body=label(c), *odd=label(c), *step=label(c), *end=label(c);
++    // 条件、循环体、奇数分支、更新和出口。
++    jump(c,test);
++    // 先检查指数。
++    start(c,test);
++    // 下面每次回到这里都重新读取指数。
++    Value e=readAt(c,exp);
++    // 当前指数在该轮保持不变。
++    branchIR(c,testIR(c,"sgt",e,zero),body,end);
++    // 正指数才继续算。
++    start(c,body);
++    // 查看当前最低位。
++    Value b=readAt(c,base);
++    // 本轮使用的因子。
++    branchIR(c,binaryIR(c,"and",e,one),odd,step);
++    // 最低位为 1 才需要累乘。
++    start(c,odd);
++    // 只在命中的路径读写累积结果。
++    writeAt(c,acc,binaryIR(c,"mul",readAt(c,acc),b));
++    // 把当前因子乘到答案里。
++    jump(c,step);
++    // 回到共同更新块。
++    start(c,step);
++    // 两条路径都要更新底数和指数。
++    writeAt(c,base,binaryIR(c,"mul",b,b));
++    // 下一个因子是当前因子的平方。
++    writeAt(c,exp,binaryIR(c,"udiv",e,val(c,0,2)));
++    // 去掉已经处理的指数位。
++    jump(c,test);
++    // 重新判断循环条件。
++    start(c,end);
++    // 循环出口。
++    return readAt(c,acc);
++    // 交回最终整数。
++}
++static Value chooseIR(Context *c,const AstNode *n) {
++// 三目表达式只运行被选中的一臂。
++    Value result=scratch(c);
++    // 两条控制流都写同一结果槽。
++    const char *yes=label(c), *no=label(c), *end=label(c);
++    // 准备三个块。
++    condition(c,n->firstChild,yes,no);
++    // 复用逻辑短路，不提前求值两个候选。
++    start(c,yes);
++    // 进入真分支。
++    writeAt(c,result,expression(c,n->firstChild->nextSibling->nextSibling));
++    // 问号后第一个 Exp。
++    jump(c,end);
++    // 跳过假分支。
++    start(c,no);
++    // 进入假分支。
++    writeAt(c,result,expression(c,n->lastChild));
++    // 最右孩子是冒号后的 Exp。
++    jump(c,end);
++    // 两路正常汇合。
++    start(c,end);
++    // 控制流回到共同后继。
++    return readAt(c,result);
++    // 读出唯一执行的那一臂的值。
++}
++static Value matchIR(Context *c,const AstNode *n) {
++// 多路表达式采用惰性匹配。
++    const AstNode *p=child(n,"Exp");
++    // 找到选择表达式。
++    Value key=expression(c,p);
++    // 选择值只算一次。
++    Value out=scratch(c);
++    // 命中值和默认值共用一格。
++    const char *end=label(c);
++    // 所有成功路径共用出口。
++    while (tok(p->nextSibling,COMMA)) {
++    // 交替读取键和值。
++        p=p->nextSibling->nextSibling;
++        // 移动到下一项。
++        if (!tok(p->nextSibling,COMMA)) break;
++        // 最后一个表达式是默认值。
++        Value k=expression(c,p);
++        // 只在之前的键都未命中时执行。
++        p=p->nextSibling->nextSibling;
++        // 本键对应的结果。
++        const char *yes=label(c), *next=label(c);
++        // 命中与下一次尝试分开。
++        branchIR(c,testIR(c,"eq",key,k),yes,next);
++        // 比较选择值与当前键。
++        start(c,yes);
++        // 只有命中才求本项的值。
++        writeAt(c,out,expression(c,p));
++        // 保存当前答案。
++        jump(c,end);
++        // 已经命中，跳过剩余项。
++        start(c,next);
++        // 未命中继续下一个键。
++    }
++    writeAt(c,out,expression(c,p));
++    // 最终仍未命中才执行默认值。
++    jump(c,end);
++    // 汇合所有路径。
++    start(c,end);
++    // 开始读取最终结果。
++    return readAt(c,out);
++    // 作为普通表达式值返回。
++}
++static Value extremeIR(Context *c,Value x,Value y,int minimum) {
++// minof、maxof、absval 与 clamp 共用。
++    Value pick=testIR(c,minimum?"slt":"sgt",x,y);
++    // 选左边时得到 1，否则得到 0。
++    Value delta=binaryIR(c,"sub",x,y);
++    // 有限宽度的差值。
++    return binaryIR(c,"add",y,binaryIR(c,"mul",delta,pick));
++    // 用 y 加上差值或零得到被选中的数。
++}
++static Value indexedIR(Context *c,Var *v,Value index) {
++// 用已有的下标值定位实体数组元素。
++    Value p={v->ch,0,reg(c)};
++    // 返回元素地址，宽度继承数组元素。
++    emit(c,"  %s = getelementptr [%zu x %s], [%zu x %s]* %s, i32 0, i32 %s\n",p.text,v->count,ty(v->ch),v->count,ty(v->ch),v->addr,index.text);
++    // 与 address 的非形参路径相同。
++    return p;
++    // 需要值时再由 readAt 加载。
++}
++static Value sumIR(Context *c,Var *v) {
++// 遍历当前数组内容，不展开成 N 份代码。
++    Value i=scratch(c), total=scratch(c), zero=val(c,0,0);
++    // 计数器和累加器分开。
++    writeAt(c,i,zero);
++    // 每次执行表达式都从零开始。
++    writeAt(c,total,zero);
++    // 清空上一次的和。
++    const char *test=label(c), *body=label(c), *end=label(c);
++    // 准备测试、累加和出口。
++    jump(c,test);
++    // 进入第一次判断。
++    start(c,test);
++    // 循环头。
++    Value index=readAt(c,i);
++    // 当前下标。
++    branchIR(c,testIR(c,"slt",index,val(c,0,(int32_t)v->count)),body,end);
++    // 按元素数判断边界。
++    start(c,body);
++    // 当前下标有效。
++    Value item=cast(c,readAt(c,indexedIR(c,v,index)),0);
++    // 字符先零扩展再累加。
++    writeAt(c,total,binaryIR(c,"add",readAt(c,total),item));
++    // 累加当前元素。
++    writeAt(c,i,binaryIR(c,"add",index,val(c,0,1)));
++    // 移动到下一元素。
++    jump(c,test);
++    // 重新判断。
++    start(c,end);
++    // 遍历结束。
++    return readAt(c,total);
++    // 返回整数和。
++}
+ static Value expression(Context *c, const AstNode *n) {
+ // 联动检查　照已有分支先看孩子。单目别掉进逻辑非，二元别掉进比较。写回先求一次 address。新增指令再同步 Mips.translate、arithmetic，并检查 Optimize.fold。
+     if (!n)
+@@ -704,6 +1078,36 @@
+     // 传了纯叶子或空节点就会走这里。
+         fail(c, "empty expression");
+         // 如果见到 empty expression，检查是否把 IDENFR 当成了 LVal。
++    if (named(n,"Exp") && tok(a->nextSibling,QUESTK)) return chooseIR(c,n);
++    // 先分流三目，不能提前计算两臂。
++    if (tok(a,LENTK) || tok(a,SUMTK)) {
++    // 内建直接读取声明信息。
++        Var *v=lookup(c,first(child(n,"LVal"))->lexeme);
++        // 语义层保证是真数组。
++        if (tok(a,LENTK)) return val(c,0,(int32_t)v->count);
++        // 长度直接作为整数常量使用。
++        return sumIR(c,v);
++        // 求和需要读取运行时数据。
++    }
++    if (tok(a,ABSTK) || tok(a,CLAMPTK)) {
++    // 同一套比较和选择也能构造新内建。
++        const AstNode *p=child(n,"Exp");
++        // 首项是待处理变量。
++        Value x=expression(c,p);
++        // 先执行它的所有副作用。
++        if (tok(a,ABSTK)) return extremeIR(c,x,binaryIR(c,"sub",val(c,0,0),x),0);
++        // 绝对值为 x 和负 x 中较大者。
++        p=p->nextSibling->nextSibling;
++        // 移动到下界。
++        Value lo=expression(c,p);
++        // 从左往右依次算完三个实参。
++        Value hi=expression(c,p->nextSibling->nextSibling);
++        // 最后求上界。
++        return extremeIR(c,extremeIR(c,x,lo,0),hi,1);
++        // 先提升到下界，再压到上界。
++    }
++    if (tok(a,MATCHTK)) return matchIR(c,n);
++    // 按需生成候选键和值。
+     if (named(n, "PrimaryExp"))
+     // 普通分组或单值包装。
+         return expression(c, tok(a, LPARENT) ? a->nextSibling : a);
+@@ -729,20 +1133,20 @@
+          * 下面 old、new 是两个 IR 名字，addr.text 是位置。三者不能互换。
+          */
+         if(named(a, "LVal")){
+-        // 第一个孩子直接是 LVal，命中后置 i++。
++        // 第一个孩子直接是 LVal，命中后置 i++ 或 i--。
+             const char *old = reg(c);
+             // 预留旧值的 IR 名字，最后要把它交给外层。
+             const char *new = reg(c);
+-            // 再取一个名字存加一结果，不能覆盖旧名字。
++            // 再取一个名字存增减结果，不能覆盖旧名字。
+             /* 只寻址一次。对 a[i++]++，内层自增也只在这一步生成一次。 */
+             Value addr = address(c, a);
+             // 在此算一次左值位置，若有下标调用，也只执行一次。
+             /* 读旧值。old 代表 4，此时 i 的内存尚未改变。 */
+             emit(c, "  %s = load i32 , i32* %s\n", old, addr.text);
+             // 从该地址读一个 i32 到 old。练习只支持 int 目标。
+-            /* 算新值。new 代表 5，加法本身不会更新 i。 */
+-            emit(c, "  %s = add i32 1, %s\n", new, old);
+-            // 用旧值加一，得到新寄存器值，内存仍没改变。
++            /* 算新值。new 代表 5，自减时改用 sub，运算本身不会更新 i。 */
++            emit(c, "  %s = %s i32 %s, 1\n", new, tok(a->nextSibling->firstChild,DECTK)?"sub":"add",old);
++            // 用旧值加一或减一，得到新寄存器值，内存仍没改变。
+             /* 写回 5。外层需要的旧值仍由 old 保存。 */
+             emit(c, "  store i32 %s, i32* %s\n", new, addr.text);
+             // 把新值写回原地址，单独一条 i++ 也得保留这一步。
+@@ -757,18 +1161,18 @@
+              * 现在 a 是 UnaryOp，a->firstChild 是 BET 叶子，a->nextSibling 才是 LVal。
+              * 同样把 5 写回 i，这次把 new 返回给 x。两段 i32 指令对应本题 int 限制。
+              */
+-            if (tok(a->firstChild, BET)){
++            if (tok(a->firstChild, BET) || tok(a->firstChild,DECTK)){
+             // 运算符在前，检查它下面的叶子，区别于正负号和逻辑非。
+                 const char *old = reg(c);
+                 // 取一个新名字保存即将读到的旧值。
+                 const char *new = reg(c);
+-                // 再取一个名字表示自增后的值。
++                // 再取一个名字表示增减后的值。
+                 Value addr = address(c, a->nextSibling);
+                 // 前置时目标是 UnaryOp 右边的 LVal。下标只在这里算一次。
+                 emit(c, "  %s = load i32 , i32* %s\n", old, addr.text);
+                 // 把原位置里的 int 读到 old。
+-                emit(c, "  %s = add i32 1, %s\n", new, old);
+-                // 计算 new 等于 old 加一，准备写回。
++                emit(c, "  %s = %s i32 %s, 1\n", new, tok(a->firstChild,DECTK)?"sub":"add",old);
++                // 计算 new 等于 old 加一或减一，准备写回。
+                 emit(c, "  store i32 %s, i32* %s\n", new, addr.text);
+                 // 把 new 存回同一个目标，后续读取变量会看到它。
+                 return (Value){0, 0, new};
+@@ -778,6 +1182,8 @@
+             // 求符号右侧的操作数，得到旧值而非地址。
+             TokenType op = first(a)->type;
+             // 下钻一层读符号类型。
++            if (op==INVTTK) return binaryIR(c,"xor",v,val(c,0,-1));
++            // 和全一位模式异或等价于逐位取反。
+             if (op == PLUS)
+             // 一元正号不改变值。
+                 return v;
+@@ -848,8 +1254,25 @@
+      * 要用多条指令时，每个中间结果各取一个 reg，最后返回新 Value，避免掉进比较分支。
+      * 例 [l,r] 求和，项数 r-l+1，首尾和 l+r。先确认空区间、负数、溢出和除以二的规则。
+      */
+-    Value l = expression(c, a), r = expression(c, op->nextSibling);
++    Value l = expression(c, a);
++    // 左操作数只算一次，然后才进入右子树。
++    Value r = expression(c, op->nextSibling);
+     // 普通二元运算两边各生成一次。若规定严格求值次序可拆成两句。
++    if (k==SHLTK || k==SHRTK || k==USHRTK) {
++    // 三个运算共用低五位移位量。
++        Value amount=binaryIR(c,"and",r,val(c,0,31));
++        // 先限制范围，保证 LLVM 移位量小于 32。
++        return binaryIR(c,k==SHLTK?"shl":k==SHRTK?"ashr":"lshr",l,amount);
++        // 左移、算术右移和逻辑右移各用原生 IR。
++    }
++    if (k==RANGETK) return rangeSum(c,l,r);
++    // 配对公式复用已有 IR。
++    if (k==POWTK) return powerIR(c,l,r);
++    // 运行时快速幂。
++    if (k==BANDTK || k==BORTK || k==BXORTK) return binaryIR(c,k==BANDTK?"and":k==BORTK?"or":"xor",l,r);
++    // 三条按位操作都要求两边求值。
++    if (k==MINTK || k==MAXTK) return extremeIR(c,l,r,k==MINTK);
++    // 取最值时两边都只执行一次。
+     r = cast(c, r, l.ch);
+     // 把右侧转成左侧宽度。
+     const char *out = reg(c);
+@@ -927,7 +1350,7 @@
+     // 条件节点的首孩子可能是包装层或左操作数。
+     const AstNode *op = a ? a->nextSibling : NULL;
+     // 第二个孩子可能是逻辑运算符。
+-    if (named(n, "Cond") || (named(n, "LOrExp") && !op) || (named(n, "LAndExp") && !op)) {
++    if (named(n, "Cond") || (named(n,"Exp") && !op) || (named(n, "LOrExp") && !op) || (named(n, "LAndExp") && !op)) {
+     // 剥去 Cond 或单项逻辑层。
+         condition(c, a, yes, no);
+         // 真假目标保持不变，继续向下判断。
+@@ -1095,8 +1518,8 @@
+             continue;
+             // 跳过下面的格式判断，继续读下一个字符。
+         }
+-        if (x == '%' && i + 2 < t->lexemeLength && strchr("dcs", t->lexeme[i + 1])) {
+-        // 检查是否命中 %d、%c、%s。新格式还要同步 analyzePrintf 的两遍扫描。
++        if (x == '%' && i + 2 < t->lexemeLength && strchr("dcsb", t->lexeme[i + 1])) {
++        // 检查是否命中 %d、%c、%s、%b。新格式还要同步 analyzePrintf 的两遍扫描。
+             stringOutput(c, literal, used);
+             // 先打印格式符之前攒下的普通内容，保证顺序正确。
+             used = 0;
+@@ -1109,6 +1532,8 @@
+                 // 缺少实参时停止生成，语义层本应先报 l。
+             Value v = args[k++];
+             // 取出已算好的第 k 项，随后推进一个位置。不能第二次调用 expression。
++            if (spec=='b') v=testIR(c,"ne",v,val(c,0,0));
++            // 扩展 %b 先规范化为 0 或 1，再沿用整数输出。
+             if (spec == 's')
+             // %s 需要的是字符数组首地址。
+                 emit(c, "  call void @put_string(i8* %s)\n", v.text);
+@@ -1130,6 +1555,20 @@
+     // 最后一个占位符之后可能还有换行或文字，结束前要再输出一遍。
+ }
+ /* 传声明和全局标记。登记 Var、分配空间、处理初始值。数组长度检查在此处。 */
++static size_t initializerCount(const AstNode *init) {
++// 计算显式初值个数，不数运算符或分隔符。
++    size_t count=0;
++    // 空列表的长度是零。
++    for (const AstNode *p=init->firstChild;p;p=p->nextSibling) {
++    // 只遍历当前初值的直接孩子。
++        if (tok(p,STRCON)) return p->token->valueLength+1;
++        // 本练习对字符串计解码字节数和一个终止零。
++        if (named(p,"Exp") || named(p,"ConstExp")) count++;
++        // 每个表达式算一项，内部再多节点也只加一次。
++    }
++    return count;
++    // 与已求值的数组长度比较。
++}
+ static void declaration(Context *c, const AstNode *n, int global) {
+ // 联动检查　区分全局、static 和每次进入都要执行的局部初始化。数组长度或初值规则连同 registerVarDef、analyzeInitializer 和 address 一起核对。
+     int ch = dtype(n), isconst = named(n, "ConstDecl"),
+@@ -1168,6 +1607,9 @@
+         }
+         const AstNode *init = child(d, isconst ? "ConstInitVal" : "InitVal");
+         // 按声明种类分别寻找常量初值或普通初值。
++        if (v->array && init && c->strictInit && initializerCount(init)!=v->count)
++            addError(c->diagnostics,first(d)->line,'o');
++            // 严格模式按声明名所在行报 o，无显式初值不查数量。
+         v->values = alloc(c, v->count * sizeof(*v->values));
+         // 为所有元素预留清零的初值表。
+         /* Evaluate before insertion, so an outer homonym remains visible in dimensions. */
+@@ -1196,6 +1638,8 @@
+                         // 有内容就保存字符值，尾部还有空间时补零。
+                 } else if (named(a, "Exp") || named(a, "ConstExp")) {
+                 // 普通列表每个初值对应一个元素。
++                    if (i>=v->count && c->strictInit) break;
++                    // 已经记录数量错误，禁止继续处理越界项。
+                     if (i >= v->count)
+                     // 写入前检查容量，包含恰好填满后一项越界的情况。
+                         fail(c, "too many initializers");
+@@ -1258,6 +1702,17 @@
+             // 单个标量只按自身宽度申请空间。
+                 fprintf(c->allocations, "  %s = alloca %s\n", v->addr, ty(ch));
+                 // 局部标量只分配一个元素。
++            if (tok(d->lastChild,CINTK)) {
++            // 声明式输入只在自动局部对象分配完成后产生调用。
++                Value in={ch,0,reg(c)};
++                // 宽度取自当前声明的 BType。
++                emit(c,"  %s = call %s @get_%s()\n",in.text,ty(ch),ch?"char":"int");
++                // 与 cin 语句共享运行时函数。
++                writeAt(c,(Value){ch,0,v->addr},in);
++                // 直接使用刚分配的地址。
++                continue;
++                // 不再当作普通初值处理。
++            }
+             if (!init)
+             // 没有初值的普通局部量只分配不写入。
+                 continue;
+@@ -1285,6 +1740,8 @@
+                     }
+                 } else if (named(a, "Exp") || named(a, "ConstExp")) {
+                 // 单个值或列表中的表达式都走这里。
++                    if (i>=v->count && c->strictInit) break;
++                    // 已经记录数量错误，禁止继续处理越界项。
+                     if (i >= v->count)
+                     // 写入前阻止下标越界。
+                         fail(c, "too many initializers");
+@@ -1373,10 +1830,79 @@
+     // 空语句树没有可执行动作。
+         return;
+         // 直接结束。
++    if (tok(a,CINTK)) {
++    // 链式输入从左往右逐项处理。
++        for (const AstNode *p=a;p;p=p->nextSibling) if (named(p,"LVal")) {
++        // 只有直接的 LVal 是目标，下标里的名字不要再读一次。
++            Value addr=address(c,p);
++            // 查声明类型并计算地址，前一项已经写回，所以下标能用新值。
++            Value in={addr.ch,0,reg(c)};
++            // 用目标宽度和一个新的寄存器名记录返回值。
++            emit(c,"  %s = call %s @get_%s()\n",in.text,ty(in.ch),in.ch?"char":"int");
++            // char 调 get_char，int 调 get_int。
++            writeAt(c,addr,in);
++            // 立即写回，整个左值只求址一次。
++        }
++        return;
++        // 整条输入语句已经生成。
++    }
++    if (tok(a,COUTTK)) {
++    // 链式输出逐项求值并立即打印。
++        for (const AstNode *p=a;p;p=p->nextSibling) {
++        // 只走直接孩子，不进入嵌套的实参。
++            if (tok(p,STRCON)) stringOutput(c,p->token->value,p->token->valueLength);
++            // 字面量已经解码，百分号按普通字符输出。
++            if (!named(p,"Exp")) continue;
++            // 其他符号没有运行时动作。
++            Value v=expression(c,p);
++            // 读取变量值、计算表达式或取得数组首地址。
++            if (v.array) emit(c,"  call void @put_string(i8* %s)\n",v.text);
++            // 语义分析已限定整数组必须是字符数组。
++            else emit(c,"  call void @put_%s(%s %s)\n",v.ch?"char":"int",ty(v.ch),v.text);
++            // 按值的类型决定打印字符还是数字。
++        }
++        return;
++        // 不额外输出空格或换行。
++    }
++    if (tok(a,SWAPTK)) {
++    // swap 的两个左值可能有副作用。
++        const AstNode *lv=child(n,"LVal");
++        // 找到第一个操作数。
++        Value x=address(c,lv);
++        // 先固定左侧地址。
++        Value y=address(c,lv->nextSibling->nextSibling);
++        // 跳过逗号后固定右侧地址。
++        Value oldX=readAt(c,x);
++        // 保存左侧旧值。
++        Value oldY=readAt(c,y);
++        // 写入之前也要保存右侧旧值。
++        writeAt(c,x,oldY);
++        // 右值写到左边。
++        writeAt(c,y,oldX);
++        // 左值写到右边，地址相同也安全。
++        return;
++        // 交换完成。
++    }
+     if (named(a, "LVal")) {
+     // 第一个孩子是 LVal 表示写目标在最前面。cin 要另找目标。
+         Value addr = address(c, a);
+         // 先算一次写入地址。若是 a[f()]，保存这份地址以免重复调用 f。
++        if (!tok(a->nextSibling,ASSIGN)) {
++        // 复合赋值走一次寻址、一次读取和一次存储。
++            TokenType k=a->nextSibling->token->type;
++            // 第二个孩子保存具体的运算符。
++            Value before=readAt(c,addr);
++            // 先读取旧值，再计算右侧。
++            Value rhs=cast(c,expression(c,a->nextSibling->nextSibling),addr.ch);
++            // 右边只算一次。
++            const char *op=k==PLUSEQ?"add":k==MINUSEQ?"sub":k==MULEQ?"mul":k==XOREQ?"xor":
++                           k==DIVEQ?(addr.ch?"udiv":"sdiv"):(addr.ch?"urem":"srem");
++                           // 整数除余有符号，字符除余无符号。
++            writeAt(c,addr,binaryIR(c,op,before,rhs));
++            // 写回最初算出的地址，避免重复执行下标自增。
++            return;
++            // 不能继续掉入普通赋值。
++        }
+         Value x = cast(c, expression(c, a->nextSibling->nextSibling), addr.ch);
+         // 跳过 LVal 和等号，求右值后转成目标类型。cin 用输入服务代替这一整段右值。
+         emit(c, "  store %s %s, %s* %s\n", ty(x.ch), x.text, ty(addr.ch), addr.text);
+@@ -1451,11 +1977,13 @@
+      * if 的两个 Stmt 名字相同。child 只找到第一个，所以这里用循环分别取 then 和 else。
+      * 没有 else 时假分支也要到汇合点。若分支已经 ret，jump 会根据 terminated 跳过重复跳转。
+      */
+-    if (tok(a, IFTK)) {
++    if (tok(a, IFTK) || tok(a,ELIFTK) || tok(a,UNLESSTK)) {
+     // 处理 if。新建 unless 可以复用两条路径并交换真假目标。
+         const char *y = label(c), *no = label(c), *end = label(c);
+         // 准备真分支、假分支和共同后继。
+-        condition(c, child(n, "Cond"), y, no);
++        int invert=tok(a,UNLESSTK);
++        // unless 只对调两条出口，条件里的调用仍然只执行一次。
++        condition(c, child(n, "Cond"), invert?no:y, invert?y:no);
+         // 按条件跳转，保留短路规则。
+         const AstNode *then = NULL, *otherwise = NULL;
+         // 暂时还没找到两个分支的语句。
+@@ -1497,6 +2025,146 @@
+      * 换成 for 时先执行一次 init，再走 test → body → step → test。continue 必须去 step。
+      * 换成 do ... while 时先去 body，再去 test。嵌套时记得恢复外层 brk 和 cont。
+      */
++    if (tok(a,TIMESTK) || tok(a,FOREACHTK)) {
++    // 定次循环和数组遍历共用从 0 到上限的计数模板。
++        const AstNode *lv=child(n,"LVal");
++        // 有左值说明这是 foreach。
++        Var *src=lv?lookup(c,first(lv->nextSibling->nextSibling)->lexeme):NULL;
++        // 在进入循环前取得源数组。
++        Value limit=src?val(c,0,(int32_t)src->count):expression(c,child(n,"Exp"));
++        // times 的次数表达式只算一次。
++        Value pos=scratch(c);
++        // 匿名计数器不会与用户变量重名。
++        writeAt(c,pos,val(c,0,0));
++        // 从下标零开始。
++        const char *oldbreak=c->brk, *oldcontinue=c->cont;
++        // 保存外层目标。
++        const char *test=label(c), *body=label(c), *step=label(c), *end=label(c);
++        // 四块结构同 for。
++        jump(c,test);
++        // 先判断次数，非正时不执行。
++        start(c,test);
++        // 计数器每轮都要重读。
++        Value i=readAt(c,pos);
++        // 本轮索引。
++        branchIR(c,testIR(c,"slt",i,limit),body,end);
++        // 小于上限才继续。
++        start(c,body);
++        // 进入循环体。
++        if (src) {
++        // 数组遍历多了一次元素复制。
++            Value item=readAt(c,indexedIR(c,src,i));
++            // 按下标读取当前元素。
++            Value target=address(c,lv);
++            // 每轮单独计算接收位置。
++            writeAt(c,target,item);
++            // 修改接收变量不会自动写回源数组。
++        }
++        c->brk=end;
++        // break 离开本循环。
++        c->cont=step;
++        // continue 也要增加下标。
++        statement(c,child(n,"Stmt"));
++        // 生成用户循环体。
++        jump(c,step);
++        // 正常路径进入更新。
++        start(c,step);
++        // 下标更新入口。
++        writeAt(c,pos,binaryIR(c,"add",i,val(c,0,1)));
++        // 将下标增加一。
++        jump(c,test);
++        // 判断是否还有下一轮。
++        start(c,end);
++        // 退出循环。
++        c->brk=oldbreak;
++        // 恢复外层 break。
++        c->cont=oldcontinue;
++        // 恢复外层 continue。
++        return;
++        // 这一类语句已经处理完。
++    }
++    if (tok(a,FORTK)) {
++    // for 的入口只初始化一次，后续循环回到 test。
++        Env *outer=c->env;
++        // 记住循环外的名字绑定。
++        const char *oldbreak=c->brk, *oldcontinue=c->cont;
++        // 嵌套循环需要恢复两个目标。
++        const char *test=label(c), *body=label(c), *step=label(c), *end=label(c);
++        // 分别表示判断、主体、更新和出口。
++        push(c);
++        // 循环头声明在这个新环境里登记。
++        walk(c,child(n,"ForInit"));
++        // 生成声明或逗号分隔的各个初始化语句。
++        jump(c,test);
++        // 第一次判断条件。
++        start(c,test);
++        // 每一轮都从这里重新计算条件。
++        const AstNode *cond=child(n,"Cond");
++        // 空条件没有 Cond 孩子。
++        if (cond) condition(c,cond,body,end);
++        // 真进主体，假出循环。
++        else jump(c,body);
++        // 省略条件等价于恒真。
++        start(c,body);
++        // 开始本轮主体。
++        c->brk=end;
++        // break 跳过更新直接退出。
++        c->cont=step;
++        // continue 仍需跑更新段。
++        statement(c,child(n,"Stmt"));
++        // 直接的 Stmt 才是主体，头部语句在包装节点中。
++        jump(c,step);
++        // 正常落下也走更新。
++        start(c,step);
++        // 更新段入口。
++        walk(c,child(n,"ForStep"));
++        // 按源顺序执行所有更新项。
++        jump(c,test);
++        // 再次判断。
++        start(c,end);
++        // 退出本循环。
++        c->brk=oldbreak;
++        // 恢复外层退出位置。
++        c->cont=oldcontinue;
++        // 恢复外层更新位置。
++        c->env=outer;
++        // 循环变量在此失效。
++        return;
++        // 生成完成。
++    }
++    if (tok(a,DOTK) || tok(a,REPEATTK)) {
++    // 两类后测循环都至少进入主体一次。
++        const char *oldbreak=c->brk, *oldcontinue=c->cont;
++        // 保存外层控制流。
++        const char *body=label(c), *test=label(c), *end=label(c);
++        // 主体、判断、退出三块。
++        jump(c,body);
++        // 首次不经过条件。
++        start(c,body);
++        // 生成循环体。
++        c->brk=end;
++        // 中断跳出口。
++        c->cont=test;
++        // 跳过剩余语句后仍要判断条件。
++        statement(c,child(n,"Stmt"));
++        // 支持普通语句或大括号块。
++        jump(c,test);
++        // 正常路径也要判断。
++        start(c,test);
++        // 只在这里生成条件。
++        int until=tok(a,REPEATTK);
++        // until 表示条件满足就停止。
++        condition(c,child(n,"Cond"),until?end:body,until?body:end);
++        // do while 在真边重复，repeat 在假边重复。
++        start(c,end);
++        // 后测循环的共同出口。
++        c->brk=oldbreak;
++        // 恢复外层中断目标。
++        c->cont=oldcontinue;
++        // 恢复外层继续目标。
++        return;
++        // 生成完成。
++    }
+     if (tok(a, WHILETK)) {
+     // 以 while 为模板时，先明确第一轮是先判断还是先执行。
+         const char *test = label(c), *body = label(c), *end = label(c), *oldbreak = c->brk,
+@@ -1648,6 +2316,8 @@
+         // 指出缺失函数定义。
+     f->visible = 1;
+     // 先设为可见，本函数才能递归调用自己。
++    if (named(n,"FuncDecl")) return;
++    // 遇到原型只开放对应签名，真正的 define 要等函数体出现。
+     c->result = f->result;
+     // 记录 ret 应使用的类型。
+     c->brk = c->cont = NULL;
+@@ -1835,7 +2505,7 @@
+ /* 遍历各个定义，逐一调用 function。不要把每个函数的参数或局部环境混在一起。 */
+ static void functions(Context *c, const AstNode *n) {
+ // 从这里往回看　Codegen.codegenWrite 会用到这个函数。
+-    if (named(n, "FuncDef") || named(n, "MainFuncDef")) {
++    if (named(n,"FuncDecl") || named(n, "FuncDef") || named(n, "MainFuncDef")) {
+     // 匹配函数定义或入口函数。
+         function(c, n);
+         // 生成完整函数体。
+@@ -1868,7 +2538,7 @@
+     // 区分正常文件尾和读失败。
+ }
+ /* 从根节点生成完整 IR 模块，传入已打开的输出流。返回 1 表示成功。 */
+-int codegenWrite(const AstNode *root, FILE *out) {
++int codegenWrite(const AstNode *root, FILE *out, Parser *diagnostics, int strictInit) {
+ // 联动检查　新增库名查 initRuntime、codegenWrite 的签名表和 declare、syscallId。能翻译成已有调用时复用旧名字，带输入输出的调用还要检查 pureCall。
+     Context *c = calloc(1, sizeof(*c));
+     // 为一份 IR 模块建清零上下文。
+@@ -1876,6 +2546,10 @@
+     // 分配失败时无法启动。
+         return 0;
+         // 向 generateTarget 报失败。
++    c->diagnostics=diagnostics;
++    // 记录本次编译使用的诊断表。
++    c->strictInit=strictInit;
++    // 把数量检查策略带到每个声明。
+     c->globals = tmpfile();
+     // 建立全局数据缓冲。
+     if (!c->globals) c->globals = fopen("exam_globals.tmp", "w+b");
+@@ -1935,6 +2609,18 @@
+             // 整个参数按字符指针传。
+         }
+     }
++    Function *readInt=signature(c,"getint",0,0);
++    // 旧拼写也接受零个参数，返回 int。
++    readInt->visible=1;
++    // 用户函数尚未收集时已可见。
++    readInt->ir="@get_int";
++    // 复用原声明和后端服务。
++    Function *readChar=signature(c,"getchar",1,0);
++    // 对应的字符别名返回 i8。
++    readChar->visible=1;
++    // 允许在源程序直接调用。
++    readChar->ir="@get_char";
++    // 不需要加新 syscall。
+     collect(c, root);
+     // 先收集用户函数签名。
+     globals(c, root);
+--- a/Optimize.h
++++ b/Optimize.h
+@@ -83,6 +83,18 @@
+     // 同样做减法。
+     else if(eq(op,"mul")) z=a*b;
+     // 同样做乘法。
++    else if(eq(op,"and")) z=a&b;
++    // 右边为零也可以折叠，必须先于除零保护。
++    else if(eq(op,"or")) z=a|b;
++    // 位模式按 uint32_t 计算。
++    else if(eq(op,"xor")) z=a^b;
++    // 两个常数都已知才走这里，不会跳过有副作用的调用。
++    else if(eq(op,"shl")) z=a<<(b&31);
++    // 零位移也合法，不能落入下面的除零检查。
++    else if(eq(op,"lshr")) z=a>>(b&31);
++    // 无符号右移自然补零。
++    else if(eq(op,"ashr")) z=(int32_t)a<0?~(~a>>(b&31)):a>>(b&31);
++    // 负数算术右移时在高位补一。
+     else if(!b) return NULL;
+     // 除数为零时放弃折叠。新增可接受右零的操作要放在这句之前。
+     else if(eq(op,"sdiv")) z=(int64_t)(int32_t)a/(int32_t)b;
+--- a/Mips.c
++++ b/Mips.c
+@@ -983,6 +983,18 @@
+         // 识别 LLVM 的 add。
+             fputs("  addu $t0, $t0, $t1\n", out);
+             // 把两数相加直接写回 t0，xor 也用目标在前的三寄存器形式。
++        else if (eq(op,"shl") || eq(op,"ashr") || eq(op,"lshr")) {
++        // 移位量在寄存器中，选择可变移位指令。
++            const char *ins=eq(op,"shl")?"sllv":eq(op,"ashr")?"srav":"srlv";
++            // 算术右移保留符号位，逻辑右移高位补零。
++            fprintf(out,"  %s $t0, $t0, $t1\n",ins);
++            // 源值在 t0，位数在 t1，结果交给后面的 save。
++        }
++        else if (eq(op,"xor") || eq(op,"and") || eq(op,"or")) {
++        // 白名单中的三种 IR 名字和 MIPS 助记符相同。
++            fprintf(out,"  %s $t0, $t0, $t1\n",op);
++            // 结果直接写回 t0，后面统一 save，不经 HI 或 LO。
++        }
+         else if (!strcmp(op, "sub"))
+         // 识别减法，不能交换左右。
+             fputs("  subu $t0, $t0, $t1\n", out);
+@@ -1262,7 +1274,8 @@
+         // 存下转换结果。
+     } else if (!strcmp(op, "add") || !strcmp(op, "sub") || !strcmp(op, "mul") ||
+                !strcmp(op, "sdiv") || !strcmp(op, "udiv") || !strcmp(op, "srem") ||
+-               !strcmp(op, "urem")) {
++               !strcmp(op, "urem") || !strcmp(op,"xor") || !strcmp(op,"or") || !strcmp(op,"and") ||
++               eq(op,"shl") || eq(op,"ashr") || eq(op,"lshr")) {
+     // 只有列在这里的算术指令会进 arithmetic。新增 xor 或 and 要同时检查两处。
+         arithmetic(m, &c, result, op);
+         // 此时游标指向类型，交给算术函数继续读取两个操作数。
+--- a/Compiler.c
++++ b/Compiler.c
+@@ -213,7 +213,11 @@
+ // 用完就撤销临时宏 DEFAULT，防止后续同名内容被替换。
+ 
+ /* 每次传一个参数。识别成功返回 1 并更新 opt，不认识返回 0。先设全局再覆盖单项。 */
++static int strictInit=0;
++// 默认允许少填补零，单独用 --strict-init 打开数量相等练习。
+ static int configure(const char *arg) {
++    if (!strcmp(arg,"--strict-init")) { strictInit=1; return 1; }
++    // 与优化开关独立，切换优化不会重置题目的语义。
+ // 从这里往回看　Compiler.main 会用到这个函数。
+     if (!strcmp(arg,"--opt") || !strcmp(arg,"--no-opt")) {
+     // 处理全开或全关。命令行后面的单项可覆盖它。
+@@ -259,7 +263,7 @@
+ }
+ 
+ /* root 是整棵树，target 是已打开的汇编输出流。返回 0 时先找最早出现的报错。 */
+-static int generateTarget(const AstNode *root, FILE *target, int optimize) {
++static int generateTarget(const AstNode *root, FILE *target, int optimize, Parser *diagnostics) {
+ // 联动检查　要找失败阶段先看 error.txt、llvm_before.ll、llvm_ir.ll、mips.txt。一次只改一个优化开关，比较相同输入的结果。配置文件 config.json 描述语言和目标，JSON 内不能写注释。
+     FILE *before = fopen("llvm_before.ll", "w+b");
+     // 保存未经中间优化的 IR，定位生成错误先看它。
+@@ -268,7 +272,8 @@
+     int passes = opt.fold || opt.algebra || opt.canonical || opt.local || opt.entry ||
+         opt.boolean || opt.cse || opt.calls || opt.dse || opt.dce || opt.unused;
+     // 这些开关决定是否运行中间优化。只开汇编优化也可能跳过此步。
+-    int ok = before && after && codegenWrite(root,before) &&
++    int ok = before && after && codegenWrite(root,before,diagnostics,strictInit) &&
++             !diagnostics->errorCount &&
+              copyIR(before,PREFIX "before.txt") && !fseek(before,0,SEEK_SET);
+     // 从语法树生成原始 IR，复制留档后回到开头供下一步读取。
+     if (ok && passes) ok = irOptimize(before,after);
+@@ -289,6 +294,15 @@
+     // 关闭优化前文件时收集错误。
+     if (after && fclose(after)) ok = 0;
+     // 关闭优化后文件时同样检查。
++    if (diagnostics->errorCount) {
++    // 初值数量要等到取到数组实际长度后才能判断。
++        remove("llvm_before.ll");
++        // 有诊断时不保留无法使用的 IR。
++        remove("llvm_ir.ll");
++        // 避免读取未生成的结果。
++        return 1;
++        // 可报告的源程序错误仍走正常写 error.txt 路径。
++    }
+     return ok;
+     // 把整条生成路径的成败返回给 main。
+ }
+@@ -369,14 +383,14 @@
+     /* 有诊断时跳过代码生成。main 开头会清理上一轮的 IR，先看这一轮的 error.txt。 */
+     if (success && parser.errorCount == 0)
+     // 分析成功且没有诊断才允许生成目标。报错题在这里停下是正常的。
+-        success = generateTarget(root, target, optimize);
++        success = generateTarget(root, target, optimize, &parser);
+         // 统一产出前后两版 IR 和最终 MIPS。
+     if (fclose(target) != 0)
+     // 检查最后一次汇编写入。
+         success = 0;
+         // 关闭失败也算生成失败。
+-    if (!success)
+-    // 生成器失败时删除不可靠的输出。
++    if (!success || parser.errorCount)
++    // 有诊断或生成器失败时删除不可靠的输出。
+         remove("mips.txt");
+         // 移除半成品，防止误交。
+     if (!writeResults(&lexer, &parser, root))

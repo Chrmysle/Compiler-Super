@@ -1,0 +1,6 @@
+int main(){
+    cout << absval();
+    return 0;
+}
+// 内建参数表为空时给出数量诊断。预期 error.txt 中为 2 d。
+// 保留前面各行的行号，方便核对诊断。
